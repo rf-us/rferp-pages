@@ -3370,7 +3370,11 @@ body.deck-on { overflow: hidden; height: 100vh; }
   stroke: rgba(15, 118, 110, 0.17);
   stroke-width: 1;
 }
-.h-orbit__spin { animation: orbit-spin 90s linear infinite; transform-origin: 160px 160px; }
+.h-orbit__spin {
+  animation: orbit-spin 90s linear infinite;
+  transform-origin: 160px 160px;
+  will-change: transform;
+}
 .h-orbit__text {
   font-size: 13px;
   letter-spacing: 3px;
@@ -3384,12 +3388,27 @@ body.deck-on { overflow: hidden; height: 100vh; }
   animation: orbit-spin-rev 64s linear infinite;
   transform-box: fill-box;
   transform-origin: center;
+  will-change: transform;
 }
 @keyframes orbit-spin {
   to { transform: rotate(360deg); }
 }
 @keyframes orbit-spin-rev {
   to { transform: rotate(-360deg); }
+}
+/* 丝滑保障：环带与首页光斑只在首页处于当前屏时运转——
+   常驻的 SVG 文字旋转会持续触发重绘，把整站翻屏过渡拖卡 */
+.h-orbit__spin,
+.h-orbit__ring2,
+.screen--hero .h-glow--a,
+.screen--hero .h-glow--b {
+  animation-play-state: paused;
+}
+.screen--hero.is-active .h-orbit__spin,
+.screen--hero.is-active .h-orbit__ring2,
+.screen--hero.is-active .h-glow--a,
+.screen--hero.is-active .h-glow--b {
+  animation-play-state: running;
 }
 .h-emblem__halo {
   position: absolute;
