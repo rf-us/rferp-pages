@@ -4769,22 +4769,23 @@ body[data-mode='flow'] .ghost { display: none; }
 
         <!-- ============ 价格说明（暂时下线：恢复时取消本段注释，
              并同步 侧栏/移动导航/DOT_LABELS/页脚 的 data-go 编号——
-             当前编号：下载 13、联系 14，总屏数 15） ============
+             当前编号：下载 13、联系 14，总屏数 15；
+             2026-11-29 起口径改为「试用版免费、全量版本来信议价」，本段已同步） ============
         <section class="screen screen--outro" id="pricing" data-section="pricing">
           <div class="screen-inner outro-grid">
             <p class="h-eyebrow fx" style="--i: 0"><span class="h-eyebrow__num">¥</span>价格说明</p>
-            <h2 class="fx" style="--i: 1">免费，就是它的价格</h2>
+            <h2 class="fx" style="--i: 1">试用免费，全量议价</h2>
             <p class="h-lead fx" style="--i: 2">
-              RFERP 完全免费使用——没有订阅、没有账号、没有功能锁定。<br />
+              试用版完全免费——没有订阅、没有账号、没有功能锁定。<br />
               数据存在你自己的电脑（SQLite）或你自己部署的 MySQL 里，不经任何第三方。
             </p>
             <ul class="h-stack fx" style="--i: 3">
-              <li>制造版 · 全量功能</li>
-              <li>商贸版 · 纯进销存</li>
-              <li>工贸版 · 两者都要</li>
-              <li>试用版 · 快速体验</li>
+              <li>制造版 · 全量内容 · 来信议价</li>
+              <li>商贸版 · 纯购销 · 来信议价</li>
+              <li>工贸版 · 制造商贸并存 · 来信议价</li>
+              <li>试用版 · 免费下载 · 快速体验</li>
             </ul>
-            <p class="dl-meta fx" style="--i: 4">四个版本全部免费，按生意形态各取所需；企业内网多机部署同样免费，部署方式见「试用版下载」页的运维说明。</p>
+            <p class="dl-meta fx" style="--i: 4">试用版免费直接下载；制造 / 商贸 / 工贸版不公开标价，来信按版本形态与部署规模议价。</p>
             <footer class="h-foot">
               <span>RFERP · 仁风仓库管理系统</span>
               <span>
@@ -4802,7 +4803,7 @@ body[data-mode='flow'] .ghost { display: none; }
             <p class="h-eyebrow fx" style="--i: 0"><span class="h-eyebrow__num">@</span>联系我们</p>
             <h2 class="fx" style="--i: 1">获取全量内容，或谈谈定制</h2>
             <p class="h-lead fx" style="--i: 2">
-              四个版本全部免费：试用版本页直接下载，制造 / 商贸 / 工贸版来信获取。<br />
+              试用版免费，本页直接下载；制造 / 商贸 / 工贸版为全量内容，来信议价获取。<br />
               选型拿不准、想要贴合自己生意的调整，直接写邮件：<b><a href="mailto:vamoita@163.com">vamoita@163.com</a></b>
             </p>
             <div class="ver-wrap fx" style="--i: 3">
@@ -4847,10 +4848,10 @@ body[data-mode='flow'] .ghost { display: none; }
                   </tr>
                   <tr>
                     <th scope="row">获取方式</th>
-                    <td>来信获取</td>
-                    <td>来信获取</td>
-                    <td>来信获取</td>
-                    <td>本页直接下载</td>
+                    <td>来信议价</td>
+                    <td>来信议价</td>
+                    <td>来信议价</td>
+                    <td>本页免费下载</td>
                   </tr>
                 </tbody>
               </table>
@@ -4858,12 +4859,12 @@ body[data-mode='flow'] .ghost { display: none; }
             <div class="contact-grid fx" style="--i: 4">
               <div class="contact-card">
                 <p class="contact-card__kicker">版本获取</p>
-                <h3>按生意形态对号入座</h3>
+                <h3>全量版本，来信议价</h3>
                 <p class="contact-card__desc">
-                  试用版在「试用版下载」页直接取；制造版、商贸版、工贸版来信即发对应安装包，部署与运维文档随包附上。四个版本同一套核心构建，界面与操作习惯一致，不做功能阉割。
+                  试用版免费，本页直接下载；制造版、商贸版、工贸版为全量内容，按版本形态与部署规模议价，成交后发送对应安装包，部署与运维文档随包附上。四个版本同一套核心构建，界面与操作习惯一致。
                 </p>
                 <div class="contact-card__links">
-                  <a class="btn btn--primary" href="mailto:vamoita@163.com?subject=RFERP%20%E7%89%88%E6%9C%AC%E8%8E%B7%E5%8F%96">来信索取安装包</a>
+                  <a class="btn btn--primary" href="mailto:vamoita@163.com?subject=RFERP%20%E7%89%88%E6%9C%AC%E8%AE%AE%E4%BB%B7">来信议价获取</a>
                   <a class="btn btn--ghost" href="#download" data-go="13">本页下载试用版</a>
                 </div>
               </div>
@@ -4871,14 +4872,14 @@ body[data-mode='flow'] .ghost { display: none; }
                 <p class="contact-card__kicker">定制化内容</p>
                 <h3>按你的生意，改这一份系统</h3>
                 <p class="contact-card__desc">
-                  模块裁剪、单据与流程调整、局域网多机落地、价格与权限口径适配——把业务场景与期望版本写进邮件，逐条评估、按排期交付；部署求助与使用交流同样回邮件。
+                  模块裁剪、单据与流程调整、局域网多机落地、价格与权限口径适配——把业务场景写进邮件，逐条评估、方案与费用一并报价、按排期交付；部署求助与使用交流同样回邮件。
                 </p>
                 <div class="contact-card__links">
                   <a class="btn btn--primary" href="mailto:vamoita@163.com?subject=RFERP%20%E5%AE%9A%E5%88%B6%E9%9C%80%E6%B1%82">发邮件谈定制</a>
                 </div>
               </div>
             </div>
-            <p class="dl-meta fx" style="--i: 5">来信请附上业务场景与期望版本，便于对口安排；所有沟通与交付都通过邮件进行。</p>
+            <p class="dl-meta fx" style="--i: 5">来信请附上业务场景与期望版本，便于报价与对口安排；所有沟通与交付都通过邮件进行。</p>
             <footer class="h-foot">
               <span>RFERP · 仁风仓库管理系统</span>
               <span>
