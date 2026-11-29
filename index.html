@@ -238,16 +238,23 @@ body.nav-pinned .side-pin svg { transform: rotate(-45deg); }
 
 @media (min-width: 901px) {
   body.nav-peek .side-nav {
-    transition: transform 0.3s var(--ease-out), box-shadow 0.3s ease;
+    transition: opacity 0.3s ease, transform 0.3s var(--ease-out), box-shadow 0.3s ease;
   }
+  /* 渐隐态：整条侧栏淡出并轻微左浮，只留左缘探边把手提示 */
   body.nav-peek:not(.nav-open):not(.nav-pinned) .side-nav {
-    transform: translateX(calc(-100% + 18px));
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-16px);
   }
   body.nav-peek:not(.nav-open):not(.nav-pinned) .side-nav:focus-within {
+    opacity: 1;
+    pointer-events: auto;
     transform: none;
   }
   body.nav-peek.nav-open .side-nav,
   body.nav-peek.nav-pinned .side-nav {
+    opacity: 1;
+    pointer-events: auto;
     box-shadow: 14px 0 34px rgba(23, 33, 31, 0.08);
   }
   body.nav-peek:not(.nav-open):not(.nav-pinned) .side-peek {
@@ -3244,11 +3251,9 @@ body.deck-on { overflow: hidden; height: 100vh; }
 .deck-viewport {
   position: fixed;
   inset: 0;
-  margin-left: 0; /* 侧栏默认半隐藏，内容以整个视口取中；钉住常驻时再让位 */
-  transition: margin-left 0.3s var(--ease-out);
+  margin-left: 0; /* 侧栏任何状态下都悬浮，内容以整个视口取中、布局永不让位 */
   overflow: hidden;
 }
-body.nav-pinned .deck-viewport { margin-left: 208px; }
 
 .deck {
   height: 100%;
@@ -4092,30 +4097,31 @@ body[data-mode='flow'] .scrollhint {
 .h-foot a:hover { color: var(--primary); }
 
 /* ---- 右侧进度点 ---- */
+/* 进度点：收进侧栏右缘的细点阵，随侧栏淡入淡出（窄屏/流式隐藏） */
 .dots {
-  position: fixed;
-  right: 18px;
+  position: absolute;
+  right: 6px;
   top: 50%;
   transform: translateY(-50%);
-  z-index: 60;
+  z-index: 3;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 7px;
 }
 .dots button {
   display: block;
-  width: 26px;
-  height: 8px;
+  width: 14px;
+  height: 4px;
   border-radius: 999px;
   border: 0;
   padding: 0;
-  background: rgba(23, 33, 31, 0.18);
+  background: rgba(23, 33, 31, 0.14);
   cursor: pointer;
-  transition: background 0.3s ease, transform 0.3s ease;
+  transition: background 0.3s ease;
 }
 .dots button:hover { background: var(--primary-border); }
-.dots button.dot-sep { margin-top: 14px; }
-.dots button.is-on { background: var(--primary); transform: scaleY(1.15); }
+.dots button.dot-sep { margin-top: 10px; }
+.dots button.is-on { background: var(--primary); }
 
 /* ---- 流式模式（窄屏 / 减少动效）---- */
 body[data-mode='flow'] { overflow: auto; height: auto; }
@@ -4228,6 +4234,8 @@ body[data-mode='flow'] .ghost { display: none; }
           下载最新版 ↗
         </a>
       </div>
+      <!-- 进度点：收进侧栏右缘，随侧栏淡入淡出 -->
+      <div class="dots" id="dots" aria-label="屏幕导航"></div>
     </aside>
 
     <!-- 只在窄屏出现 -->
@@ -5276,9 +5284,6 @@ body[data-mode='flow'] .ghost { display: none; }
 
       </div>
     </div>
-
-    <!-- 右侧进度点 -->
-    <div class="dots" id="dots" aria-label="屏幕导航"></div>
 
     <script>
 /* RFERP 官网 · 整屏代理（deck）版
