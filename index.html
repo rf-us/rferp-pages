@@ -347,6 +347,43 @@ body.nav-pinned .side-pin svg { transform: rotate(-45deg); }
 .dl-guide b { color: var(--fg); font-weight: 600; }
 .dl-guide a { color: var(--primary); font-weight: 600; white-space: nowrap; }
 .dl-guide a:hover { text-decoration: underline; text-underline-offset: 2px; }
+/* 下载屏二级页签：功能范围 / 版本发布 */
+.dl-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  margin: 6px 0 0;
+}
+.dl-tab {
+  border: 0;
+  padding: 6px 18px;
+  font-size: 12.5px;
+  border-radius: 999px;
+  background: none;
+  color: var(--fg-muted);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.dl-tab:hover { color: var(--fg); }
+.dl-tab.is-on { background: var(--primary); color: #fff; font-weight: 600; }
+.dl-panels { width: min(1060px, 100%); margin: 14px 0 0; }
+.dl-pane { display: none; text-align: left; }
+.dl-pane.is-on { display: block; }
+.dl-scope__note {
+  margin: 10px 2px 0;
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--fg-subtle);
+  text-align: left;
+}
+.dl-scope__note--boundary { color: #a06a08; }
+.dl-pane .rl {
+  height: clamp(240px, calc(100vh - 560px), 420px);
+  margin: 0 auto;
+}
 
 .side-nav__links a:hover {
   background: #f1f7f5;
@@ -4248,8 +4285,7 @@ body[data-mode='flow'] .ghost { display: none; }
           <a href="#backup" data-target="backup" data-go="12">备份与存储</a>
         </nav>
         <a href="#download" data-target="download" data-go="13">试用版下载</a>
-        <a href="#releases" data-target="releases" data-go="14">版本发布</a>
-        <a href="#contact" data-target="contact" data-go="15">联系我们</a>
+        <a href="#contact" data-target="contact" data-go="14">联系我们</a>
       </nav>
       <div class="side-nav__foot">
         <div class="lang-switch" role="group" aria-label="语言 / Language">
@@ -4272,7 +4308,6 @@ body[data-mode='flow'] .ghost { display: none; }
         <a href="#top" data-target="hero" class="is-active">首页</a>
         <a href="#sales" data-target="intro">产品介绍</a>
         <a href="#download" data-target="download">试用版下载</a>
-        <a href="#releases" data-target="releases">版本发布</a>
         <a href="#contact" data-target="contact">联系我们</a>
       </nav>
       <div class="lang-switch" role="group" aria-label="Language">
@@ -5139,50 +5174,78 @@ body[data-mode='flow'] .ghost { display: none; }
             <div class="h-actions fx" style="--i: 3">
               <a class="btn btn--primary" data-dl="exe" href="https://github.com/rf-us/RFERP/releases/latest">下载安装包</a>
               <a class="btn btn--ghost" data-dl="zip" href="https://github.com/rf-us/RFERP/releases/latest">便携版 .zip</a>
-              <a class="btn btn--ghost" href="#releases" data-go="14">版本更新记录 →</a>
+              <a class="btn btn--ghost" data-tab="rel" href="#download">版本更新记录</a>
             </div>
             <p class="dl-meta fx" style="--i: 4">安装包约 <b data-dl-size="exe">7</b> MB · 便携版约 <b data-dl-size="zip">7</b> MB · 点击即下载，不跳转页面</p>
             <p class="dl-guide fx" style="--i: 5">
-              这是<b>免费试用版</b>（制造域功能）。制造 / 商贸 / 工贸版为全量内容，<a href="#contact" data-go="15">来信议价获取 →</a>
+              这是<b>免费试用版</b>（制造域功能）。制造 / 商贸 / 工贸版为全量内容，<a href="#contact" data-go="14">来信议价获取 →</a>
             </p>
-            <ul class="h-stack fx" style="--i: 6">
-              <li>Wails v2</li>
-              <li>React 19</li>
-              <li>Go 1.26</li>
-              <li>MySQL 8 / SQLite</li>
-              <li>Inno Setup 6</li>
-            </ul>
-            <footer class="h-foot">
-              <span>RFERP · 仁风仓库管理系统</span>
-              <span>
-                <a href="#releases" data-go="14">版本发布</a>
-                <a href="#contact" data-go="15">联系我们 →</a>
-                <a href="#top" data-go="0">回到顶部 ↑</a>
-              </span>
-            </footer>
-          </div>
-        </section>
-
-        <!-- ============ 14 版本发布（站内更新列表，数据取自公共仓库 Releases 接口） ============ -->
-        <section class="screen screen--outro" id="releases" data-section="releases">
-          <div class="screen-inner outro-grid">
-            <p class="h-eyebrow fx" style="--i: 0"><span class="h-eyebrow__num">REL</span>版本发布</p>
-            <h2 class="fx" style="--i: 1">每一版更新，一页看完</h2>
-            <p class="h-lead fx" style="--i: 2">
-              试用版的完整更新记录：更新内容、安装包、下载次数都在这一页——<b>不跳转、直接下</b>。<br />
-              当前最新 <b data-app-version>v2.1.1</b> · 更新包经 Ed25519 签名校验，验签不过不会安装
-            </p>
-            <div class="rl fx" style="--i: 3">
-              <aside class="rl-rail" id="rlRail" aria-label="版本列表"></aside>
-              <div class="rl-main" id="rlMain">
-                <div class="rl-state">正在拉取版本列表…</div>
+            <div class="dl-tabs fx" style="--i: 6">
+              <button class="dl-tab is-on" data-tab="scope" type="button">功能范围</button>
+              <button class="dl-tab" data-tab="rel" type="button">版本发布</button>
+            </div>
+            <div class="dl-panels fx" style="--i: 7">
+              <div class="dl-pane is-on" data-pane="scope">
+                <div class="ver-wrap">
+                <table class="ver-table">
+                  <thead>
+                    <tr>
+                      <th>功能域</th>
+                      <th>试用版模块</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">概览</th>
+                      <td>工作台 · 统计分析</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">销售</th>
+                      <td>客户 · 报价 · 销售订单 · 销售出库</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">采购</th>
+                      <td>供应商 · 采购建议 · 采购单</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">库存与生产</th>
+                      <td>零件 · 产品 · BOM · 生产批次 · 批次追溯</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">委外</th>
+                      <td>委外单 · 发料扣减 · 成品批次回仓</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">财务</th>
+                      <td>应收应付 · 多单核销 · 资金</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">系统</th>
+                      <td>操作记录 · 用户与权限 · 备份与存储</td>
+                    </tr>
+                  </tbody>
+                </table>
+                </div>
+                <p class="dl-scope__note">
+                  试用版与制造版功能一致，差异仅在授权与额度。桌面应用 · Wails v2 / React 19 / Go 1.26 · 单机 SQLite · 局域网共用 MySQL 8。
+                </p>
+                <p class="dl-scope__note dl-scope__note--boundary">
+                  试用版不含：工序级报工（MES）· 半成品闭环 · 多级 BOM · 质量返工 · 扫码 · 开放 API。
+                </p>
+              </div>
+              <div class="dl-pane" data-pane="rel">
+                <div class="rl">
+                  <aside class="rl-rail" id="rlRail" aria-label="版本列表"></aside>
+                  <div class="rl-main" id="rlMain">
+                    <div class="rl-state">正在拉取版本列表…</div>
+                  </div>
+                </div>
               </div>
             </div>
             <footer class="h-foot">
               <span>RFERP · 仁风仓库管理系统</span>
               <span>
-                <a href="#download" data-go="13">← 试用版下载</a>
-                <a href="#contact" data-go="15">联系我们 →</a>
+                <a href="#contact" data-go="14">联系我们 →</a>
                 <a href="#top" data-go="0">回到顶部 ↑</a>
               </span>
             </footer>
@@ -5191,8 +5254,8 @@ body[data-mode='flow'] .ghost { display: none; }
 
         <!-- ============ 价格说明（暂时下线：恢复时取消本段注释，
              并同步 侧栏/移动导航/DOT_LABELS/页脚 的 data-go 编号——
-             当前编号：下载 13、版本发布 14、联系 15，总屏数 16；
-             恢复价格屏时插在 版本发布 与 联系我们 之间（价格 15、联系变 16）；
+             当前编号：下载 13、联系 14，总屏数 15；
+             恢复价格屏时插在 下载 与 联系我们 之间（价格 14、联系变 15）；
              2026-11-29 起口径改为「试用版免费、全量版本来信议价」，本段已同步） ============
         <section class="screen screen--outro" id="pricing" data-section="pricing">
           <div class="screen-inner outro-grid">
@@ -5213,7 +5276,7 @@ body[data-mode='flow'] .ghost { display: none; }
               <span>RFERP · 仁风仓库管理系统</span>
               <span>
                 <a href="#download" data-go="13">← 试用版下载</a>
-                <a href="#contact" data-go="16">联系我们 →</a>
+                <a href="#contact" data-go="15">联系我们 →</a>
               </span>
             </footer>
           </div>
@@ -5978,7 +6041,7 @@ const dotsBox = document.getElementById('dots');
 const DOT_LABELS = [
   '首页',
   '销售与出库', '供应商与采购', '委外加工', '零件入库', 'BOM 管理', '生产批次', '批次追溯', '库存与成品', '财务', '操作记录', '用户与权限', '备份与存储',
-  '试用版下载', '版本发布', '联系我们',
+  '试用版下载', '联系我们',
 ];
 dotsBox.innerHTML = DOT_LABELS.map((l, i) => `<button type="button" data-i="${i}" aria-label="${l}"${i === 13 ? ' class="dot-sep"' : ''}></button>`).join('');
 const dots = [...dotsBox.children];
@@ -6257,6 +6320,25 @@ window.addEventListener('resize', applyMode);
 
   applyMode();
   applyActive(cur);
+})();
+
+/* ---------------- 下载屏二级页签：功能范围 / 版本发布 ---------------- */
+(() => {
+  const screen = document.getElementById('download');
+  if (!screen) return;
+  const activate = (key) => {
+    screen.querySelectorAll('.dl-tab').forEach((t) => t.classList.toggle('is-on', t.dataset.tab === key));
+    screen.querySelectorAll('.dl-pane').forEach((p) => p.classList.toggle('is-on', p.dataset.pane === key));
+  };
+  screen.querySelectorAll('.dl-tab').forEach((t) => {
+    t.addEventListener('click', () => activate(t.dataset.tab));
+  });
+  screen.querySelectorAll('[data-tab]:not(.dl-tab)').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      activate(el.dataset.tab);
+    });
+  });
 })();
 
 /* ---------------- 中英双语：文本节点级切换（保留 br/span 等结构），语言记忆在本地 ---------------- */
@@ -6575,6 +6657,23 @@ window.addEventListener('resize', applyMode);
     '模块裁剪、单据与流程调整、局域网多机落地、价格与权限口径适配——把业务场景写进邮件，逐条评估、方案与费用一并报价、按排期交付；部署求助与使用交流同样回邮件。': 'Module trimming, document & flow adjustments, LAN multi-PC setup, price & permission policies — describe your scenario by email; we evaluate item by item, quote the plan and cost together, deliver on schedule. Deployment help and feedback also by email.',
     '发邮件谈定制': 'Email about custom work',
     '来信请附上业务场景与期望版本，便于报价与对口安排；所有沟通与交付都通过邮件进行。': 'Please include your business scenario and target edition so quotes land accurately; all communication and delivery happens over email.',
+    '功能范围': 'Scope',
+    '试用版模块': 'Trial modules',
+    '概览': 'Overview',
+    '销售': 'Sales',
+    '采购': 'Purchasing',
+    '委外': 'Outsourcing',
+    '库存与生产': 'Stock & Production',
+    '工作台 · 统计分析': 'Dashboard · Analytics',
+    '客户 · 报价 · 销售订单 · 销售出库': 'Customers · Quotes · Sales orders · Shipping',
+    '供应商 · 采购建议 · 采购单': 'Suppliers · Suggestions · Purchase orders',
+    '零件 · 产品 · BOM · 生产批次 · 批次追溯': 'Parts · Products · BOM · Batches · Traceability',
+    '委外单 · 发料扣减 · 成品批次回仓': 'Outsourcing orders · issue deduction · finished-batch returns',
+    '应收应付 · 多单核销 · 资金': 'AR/AP · multi-doc settlement · cash',
+    '操作记录 · 用户与权限 · 备份与存储': 'Audit log · Users & roles · Backup & storage',
+    '试用版与制造版功能一致，差异仅在授权与额度。桌面应用 · Wails v2 / React 19 / Go 1.26 · 单机 SQLite · 局域网共用 MySQL 8。': 'The trial matches the Manufacturing edition — only licensing and quotas differ. Desktop app · Wails v2 / React 19 / Go 1.26 · standalone SQLite · shared MySQL 8 on LAN.',
+    '试用版不含：工序级报工（MES）· 半成品闭环 · 多级 BOM · 质量返工 · 扫码 · 开放 API。': 'Not included: process-level reporting (MES) · semi-finished loops · multi-level BOM · quality rework · scanning · open API.',
+    '版本更新记录': 'Release notes',
   };
   const DONE_EN = {
     '✓ 订单已确认 · 可转生产': '✓ Order confirmed · can convert',
