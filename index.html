@@ -3315,6 +3315,13 @@ body.deck-on { overflow: hidden; height: 100vh; }
   line-height: 1.9;
   color: var(--fg-muted);
 }
+.h-lead a {
+  color: var(--primary);
+  font-weight: 600;
+  border-bottom: 1px solid var(--primary-border);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.h-lead a:hover { border-bottom-color: var(--primary); }
 
 .h-actions { display: flex; gap: 12px; margin: 0 0 24px; }
 
@@ -3639,8 +3646,62 @@ body[data-mode='flow'] .scrollhint {
 }
 .contact-card__links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 8px; }
 .contact-card__links .btn { height: 36px; font-size: 12.5px; }
+/* 联系页：四版本差异速览表 */
+.ver-wrap { width: min(1060px, 100%); margin: 24px 0 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.ver-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  font-size: 12.5px;
+  overflow: hidden;
+}
+.ver-table th, .ver-table td { padding: 9px 14px; text-align: center; vertical-align: top; }
+.ver-table thead th {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--primary);
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+.ver-table thead th:first-child { color: var(--fg-subtle); font-weight: 600; font-size: 11.5px; }
+.ver-table tbody th {
+  font-weight: 600;
+  font-size: 11.5px;
+  white-space: nowrap;
+  color: var(--fg-subtle);
+  text-align: center;
+}
+.ver-table tbody tr + tr th,
+.ver-table tbody tr + tr td { border-top: 1px solid var(--border-subtle); }
+.ver-table td { color: var(--fg-muted); line-height: 1.65; }
+.ver-table td small { display: block; font-size: 11px; color: var(--fg-subtle); }
 @media (max-width: 900px) {
   .contact-grid { grid-template-columns: 1fr; }
+  .ver-table { font-size: 12px; min-width: 660px; }
+  .ver-table th, .ver-table td { padding: 8px 10px; }
+  .ver-wrap::after {
+    content: "← 左右滑动查看 →";
+    display: block;
+    margin-top: 6px;
+    font-size: 10.5px;
+    color: var(--fg-subtle);
+    text-align: center;
+  }
+}
+/* 矮屏（笔记本 768 高）：联系页收紧行距，保证四版本表完整可见不滚条 */
+@media (max-height: 820px) {
+  .h-lead { margin-bottom: 20px; }
+  .ver-wrap { margin-top: 14px; }
+  .ver-table th, .ver-table td { padding: 6px 12px; }
+  .contact-card { padding: 16px 20px; gap: 7px; }
+  .contact-card__desc { line-height: 1.7; }
+  .contact-card__links { padding-top: 4px; }
 }
 .h-foot {
   position: absolute;
@@ -4741,34 +4802,83 @@ body[data-mode='flow'] .ghost { display: none; }
             <p class="h-eyebrow fx" style="--i: 0"><span class="h-eyebrow__num">@</span>联系我们</p>
             <h2 class="fx" style="--i: 1">获取全量内容，或谈谈定制</h2>
             <p class="h-lead fx" style="--i: 2">
-              全部内容都摆在明面上：源码、安装包、文档都在 GitHub 仓库。<br />
-              想要贴合自己生意形态的版本，也从这里说起。
+              四个版本全部免费：试用版本页直接下载，制造 / 商贸 / 工贸版来信获取。<br />
+              选型拿不准、想要贴合自己生意的调整，直接写邮件：<b><a href="mailto:vamoita@163.com">vamoita@163.com</a></b>
             </p>
-            <div class="contact-grid fx" style="--i: 3">
+            <div class="ver-wrap fx" style="--i: 3">
+              <table class="ver-table">
+                <thead>
+                  <tr>
+                    <th>四个版本</th>
+                    <th>制造版</th>
+                    <th>商贸版</th>
+                    <th>工贸版</th>
+                    <th>试用版</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">适合谁</th>
+                    <td>工厂 · 生产制造</td>
+                    <td>贸易 · 流通 · 门店</td>
+                    <td>前店后厂 · 工贸一体</td>
+                    <td>想先试用看看</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">功能域</th>
+                    <td>全量：零件 / BOM / 生产 / 委外 / 财务</td>
+                    <td>纯购销：不含零件 / BOM / 生产 / 委外</td>
+                    <td>制造 + 商贸并存</td>
+                    <td>同制造版</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">采购口径</th>
+                    <td>只买零件</td>
+                    <td>只买成品</td>
+                    <td>逐行自选零件或成品</td>
+                    <td>只买零件</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">委外加工</th>
+                    <td>有 · 可关</td>
+                    <td>不含</td>
+                    <td>有 · 可关</td>
+                    <td>有 · 可关</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">获取方式</th>
+                    <td>来信获取</td>
+                    <td>来信获取</td>
+                    <td>来信获取</td>
+                    <td>本页直接下载</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="contact-grid fx" style="--i: 4">
               <div class="contact-card">
-                <p class="contact-card__kicker">全量内容获取</p>
-                <h3>四个版本，全部免费拿走</h3>
+                <p class="contact-card__kicker">版本获取</p>
+                <h3>按生意形态对号入座</h3>
                 <p class="contact-card__desc">
-                  制造版（全量功能）、商贸版、工贸版、试用版都在 Releases 发布；源码随仓库开放，部署与运维文档同仓维护——下载即得完整内容，不做功能锁定。
+                  试用版在「试用版下载」页直接取；制造版、商贸版、工贸版来信即发对应安装包，部署与运维文档随包附上。四个版本同一套核心构建，界面与操作习惯一致，不做功能阉割。
                 </p>
                 <div class="contact-card__links">
-                  <a class="btn btn--primary" data-dl="exe" href="https://github.com/rf-us/RFERP/releases/latest" target="_blank" rel="noreferrer">下载最新版</a>
-                  <a class="btn btn--ghost" href="https://github.com/rf-us/RFERP" target="_blank" rel="noreferrer">源码仓库 ↗</a>
+                  <a class="btn btn--primary" href="mailto:vamoita@163.com?subject=RFERP%20%E7%89%88%E6%9C%AC%E8%8E%B7%E5%8F%96">来信索取安装包</a>
+                  <a class="btn btn--ghost" href="#download" data-go="13">本页下载试用版</a>
                 </div>
               </div>
               <div class="contact-card">
-                <p class="contact-card__kicker">定制化内容获取</p>
+                <p class="contact-card__kicker">定制化内容</p>
                 <h3>按你的生意，改这一份系统</h3>
                 <p class="contact-card__desc">
-                  模块裁剪、单据与流程调整、局域网多机落地、价格与权限口径适配——把业务场景和期望版本写进 Issue，逐条评估、按排期交付；部署求助与使用交流同样在这里。
+                  模块裁剪、单据与流程调整、局域网多机落地、价格与权限口径适配——把业务场景与期望版本写进邮件，逐条评估、按排期交付；部署求助与使用交流同样回邮件。
                 </p>
                 <div class="contact-card__links">
-                  <a class="btn btn--ghost" href="https://github.com/rf-us/RFERP/issues" target="_blank" rel="noreferrer">提定制需求 ↗</a>
-                  <a class="btn btn--ghost" href="https://github.com/rf-us/RFERP/blob/main/docs/deployment.md" target="_blank" rel="noreferrer">部署文档 ↗</a>
+                  <a class="btn btn--primary" href="mailto:vamoita@163.com?subject=RFERP%20%E5%AE%9A%E5%88%B6%E9%9C%80%E6%B1%82">发邮件谈定制</a>
                 </div>
               </div>
             </div>
-            <p class="dl-meta fx" style="--i: 4">Bug 反馈、功能建议同样走 Issue；每个版本动态同步在 Releases。</p>
+            <p class="dl-meta fx" style="--i: 5">来信请附上业务场景与期望版本，便于对口安排；所有沟通与交付都通过邮件进行。</p>
             <footer class="h-foot">
               <span>RFERP · 仁风仓库管理系统</span>
               <span>
