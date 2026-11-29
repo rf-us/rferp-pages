@@ -4123,6 +4123,29 @@ body[data-mode='flow'] .scrollhint {
 .dots button.dot-sep { margin-top: 10px; }
 .dots button.is-on { background: var(--primary); }
 
+/* 语言切换：中 / EN（侧栏底部 + 移动导航） */
+.lang-switch {
+  display: inline-flex;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.72);
+}
+.lang-switch button {
+  border: 0;
+  padding: 3px 10px;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  background: none;
+  color: var(--fg-subtle);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.lang-switch button + button { border-left: 1px solid var(--border-subtle); }
+.lang-switch button.is-on { background: var(--primary); color: #fff; }
+.side-nav__foot .lang-switch { margin: 2px 0 10px; align-self: flex-start; }
+.mobile-nav .lang-switch { margin-left: 8px; flex: none; }
+
 /* ---- 流式模式（窄屏 / 减少动效）---- */
 body[data-mode='flow'] { overflow: auto; height: auto; }
 body[data-mode='flow'] .deck-viewport {
@@ -4229,6 +4252,10 @@ body[data-mode='flow'] .ghost { display: none; }
         <a href="#contact" data-target="contact" data-go="15">联系我们</a>
       </nav>
       <div class="side-nav__foot">
+        <div class="lang-switch" role="group" aria-label="语言 / Language">
+          <button type="button" data-lang="zh">中</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
         <p>Windows 10 / 11 · 64 位</p>
         <a class="side-nav__dl" href="https://github.com/rf-us/RFERP/releases/latest" target="_blank" rel="noreferrer">
           下载最新版 ↗
@@ -4248,6 +4275,10 @@ body[data-mode='flow'] .ghost { display: none; }
         <a href="#releases" data-target="releases">版本发布</a>
         <a href="#contact" data-target="contact">联系我们</a>
       </nav>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-lang="zh">中</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
     </header>
 
     <!-- 整屏代理：滚轮一挡，丝滑切到下一屏 -->
@@ -5508,6 +5539,46 @@ function stopAutoDemo() {
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   };
   const fmtMB = (b) => (b / 1048576).toFixed(1) + ' MB';
+  /* 发布说明按语言分节渲染：== 中文 == / == English == 只出当前语言 */
+  let relLang = 'zh';
+  let currentTag = null;
+  const RL = {
+    zh: {
+      latest: '最新',
+      released: '发布于',
+      attach: (n) => '附件 · ' + n + ' 个',
+      downloads: '次下载',
+      download: '下载',
+      fallbackHead: '直接下载最新版',
+      fallbackMsg: '更新列表暂时拿不到（网络受限或接口限流）。可先直接下载最新版，稍后再回来看完整记录。',
+      instPkg: 'Setup-RFERP（安装包）',
+      zipPkg: 'RFERP（便携版 .zip）',
+    },
+    en: {
+      latest: 'Latest',
+      released: 'Released',
+      attach: (n) => 'Attachments · ' + n,
+      downloads: ' downloads',
+      download: 'Download',
+      fallbackHead: 'Download the latest directly',
+      fallbackMsg: 'The release list is unavailable right now (network or rate limit). Grab the latest build below and come back for the full history.',
+      instPkg: 'Setup-RFERP (installer)',
+      zipPkg: 'RFERP (portable .zip)',
+    },
+  };
+  function pickSection(src) {
+    const text = String(src || '').replace(/<!--[\s\S]*?-->/g, '');
+    const re = /^[ \t]*==[ \t]*([^=\n]+?)[ \t]*==[ \t]*$/gm;
+    const marks = [];
+    let m;
+    while ((m = re.exec(text))) marks.push({ name: m[1].trim(), start: m.index, body: re.lastIndex });
+    if (!marks.length) return text;
+    const want = relLang === 'en' ? ['english', 'en'] : ['中文', '简体中文', 'zh'];
+    const sec = marks.find((k) => want.indexOf(k.name.toLowerCase()) !== -1) || marks[0];
+    const i = marks.indexOf(sec);
+    const end = i + 1 < marks.length ? marks[i + 1].start : text.length;
+    return text.slice(sec.body, end);
+  }
 
   /* 行内标记：**粗体**、`代码`、[文本](链接)、裸链接自动成链（先转义再替换，href 不会被二次处理） */
   const inline = (s) =>
@@ -5583,26 +5654,27 @@ function stopAutoDemo() {
     return (
       '<div class="rl-asset">' +
       '<span class="rl-asset__name">' + esc(a.name) + '</span>' +
-      '<span class="rl-asset__meta">' + fmtMB(a.size) + ' · ' + (a.download_count || 0) + ' 次下载</span>' +
-      '<a class="rl-dlbtn" href="' + esc(a.browser_download_url) + '" download>下载</a>' +
+      '<span class="rl-asset__meta">' + fmtMB(a.size) + ' · ' + (a.download_count || 0) + RL[relLang].downloads + '</span>' +
+      '<a class="rl-dlbtn" href="' + esc(a.browser_download_url) + '" download>' + RL[relLang].download + '</a>' +
       '</div>'
     );
   }
 
   function renderRelease(rel, isLatest) {
+    currentTag = rel.tag_name;
     const assets = (rel.assets || []).filter((a) => !/releases\.json$/i.test(String(a.name)));
     main.innerHTML =
       '<div class="rl-scroll">' +
       '<div class="rl-relhead">' +
       '<h3>' + esc(rel.name || rel.tag_name) + '</h3>' +
       '<span class="rl-tagbadge">' + esc(rel.tag_name) + '</span>' +
-      (isLatest ? '<span class="rl-newpill">最新</span>' : '') +
-      (rel.prerelease ? '<span class="rl-prepill">预发布</span>' : '') +
-      '<span class="rl-reldate">发布于 ' + fmtDate(rel.published_at) + '</span>' +
+      (isLatest ? '<span class="rl-newpill">' + RL[relLang].latest + '</span>' : '') +
+      (rel.prerelease ? '<span class="rl-prepill">Pre-release</span>' : '') +
+      '<span class="rl-reldate">' + RL[relLang].released + ' ' + fmtDate(rel.published_at) + '</span>' +
       '</div>' +
-      '<div class="rl-body">' + renderBody(rel.body) + '</div>' +
+      '<div class="rl-body">' + renderBody(pickSection(rel.body)) + '</div>' +
       '<div class="rl-assets">' +
-      '<div class="rl-assets__head">附件 · ' + assets.length + ' 个</div>' +
+      '<div class="rl-assets__head">' + RL[relLang].attach(assets.length) + '</div>' +
       assets.map(assetRow).join('') +
       '</div>' +
       '</div>';
@@ -5615,7 +5687,7 @@ function stopAutoDemo() {
         return (
           '<button type="button" data-tag="' + esc(r.tag_name) + '"' + (i === 0 ? ' class="is-on"' : '') + '>' +
           '<span class="rl-tag">' + esc(r.tag_name) + '</span>' +
-          (i === 0 ? '<span class="rl-mini">最新</span>' : '') +
+          (i === 0 ? '<span class="rl-mini">' + RL[relLang].latest + '</span>' : '') +
           '<span class="rl-date">' + fmtDate(r.published_at) + '</span>' +
           '</button>'
         );
@@ -5632,17 +5704,17 @@ function stopAutoDemo() {
     if (rel) renderRelease(rel, rels[0] === rel);
   });
 
-  function renderFallback(msg) {
+  function renderFallback() {
     rail.innerHTML = '';
     main.innerHTML =
       '<div class="rl-scroll">' +
-      '<div class="rl-state">' + esc(msg) + '</div>' +
+      '<div class="rl-state">' + esc(RL[relLang].fallbackMsg) + '</div>' +
       '<div class="rl-assets">' +
-      '<div class="rl-assets__head">直接下载最新版</div>' +
-      '<div class="rl-asset"><span class="rl-asset__name">Setup-RFERP（安装包）</span>' +
-      '<a class="rl-dlbtn" data-dl="exe" href="https://github.com/rf-us/RFERP/releases/latest">下载</a></div>' +
-      '<div class="rl-asset"><span class="rl-asset__name">RFERP（便携版 .zip）</span>' +
-      '<a class="rl-dlbtn" data-dl="zip" href="https://github.com/rf-us/RFERP/releases/latest">下载</a></div>' +
+      '<div class="rl-assets__head">' + esc(RL[relLang].fallbackHead) + '</div>' +
+      '<div class="rl-asset"><span class="rl-asset__name">' + esc(RL[relLang].instPkg) + '</span>' +
+      '<a class="rl-dlbtn" data-dl="exe" href="https://github.com/rf-us/RFERP/releases/latest">' + RL[relLang].download + '</a></div>' +
+      '<div class="rl-asset"><span class="rl-asset__name">' + esc(RL[relLang].zipPkg) + '</span>' +
+      '<a class="rl-dlbtn" data-dl="zip" href="https://github.com/rf-us/RFERP/releases/latest">' + RL[relLang].download + '</a></div>' +
       '</div></div>';
   }
 
@@ -5679,10 +5751,16 @@ function stopAutoDemo() {
       apply(list);
     })
     .catch(() => {
-      if (!shown) {
-        renderFallback('更新列表暂时拿不到（网络受限或接口限流）。可先直接下载最新版，稍后再回来看完整记录。');
-      }
+      if (!shown) renderFallback();
     });
+  /* 语言切换：换文案并按当前语言重渲染发布说明 */
+  window.addEventListener('rferp:langchange', (e) => {
+    relLang = e.detail === 'en' ? 'en' : 'zh';
+    if (!current) return;
+    renderRail(current);
+    const rel = current.find((r) => r.tag_name === currentTag) || current[0];
+    renderRelease(rel, current[0] === rel);
+  });
 })();
 
 function navMarkup(active, hidden = []) {
@@ -6179,6 +6257,386 @@ window.addEventListener('resize', applyMode);
 
   applyMode();
   applyActive(cur);
+})();
+
+/* ---------------- 中英双语：文本节点级切换（保留 br/span 等结构），语言记忆在本地 ---------------- */
+(() => {
+  const ZH_EN = {
+    '跳到功能介绍': 'Skip to features',
+    '仁风仓库管理系统': 'Renfeng Warehouse Management System',
+    '首页': 'Home',
+    '产品介绍': 'Product',
+    '销售与出库': 'Sales & Shipping',
+    '供应商与采购': 'Suppliers & Purchasing',
+    '委外加工': 'Outsourcing',
+    '零件入库': 'Parts Inbound',
+    'BOM 管理': 'BOM',
+    '生产批次': 'Production Batches',
+    '批次追溯': 'Batch Traceability',
+    '库存与成品': 'Stock & Finished Goods',
+    '财务': 'Finance',
+    '操作记录': 'Audit Log',
+    '用户与权限': 'Users & Roles',
+    '备份与存储': 'Backup & Storage',
+    '试用版下载': 'Download Trial',
+    '版本发布': 'Releases',
+    '联系我们': 'Contact',
+    'Windows 10 / 11 · 64 位': 'Windows 10 / 11 · 64-bit',
+    '下载最新版 ↗': 'Download latest ↗',
+    '销售 · 采购 · 委外 · 库存 · 生产 · 财务 · 销售 · 采购 · 委外 · 库存 · 生产 · 财务 ·': 'Sales · Purchasing · Outsourcing · Inventory · Production · Finance · Sales · Purchasing · Outsourcing · Inventory · Production · Finance · ',
+    '面向小微工厂的进销存 · 生产 · 财务': 'Invoicing, production & finance for small factories',
+    '仁风仓库': 'Renfeng Warehouse',
+    '管理系统': 'Management System',
+    '报价、订单、采购、生产、委外、财务——一间小厂的全部家当，一个系统管完。': 'Quotes, orders, purchasing, production, outsourcing, finance — everything a small factory runs on, in one system.',
+    '个功能模块': 'modules',
+    '大业务域': 'business domains',
+    '类角色权限': 'role permissions',
+    '数据本地留存': 'data stays on your side',
+    '下载最新版': 'Download latest',
+    '查看功能': 'Explore features',
+    '滚动查看 12 个功能': 'Scroll for 12 features',
+    '01 · 销售与出库': '01 · Sales & Shipping',
+    '从报价到发货，': 'From quote to delivery,',
+    '一条线跑完': 'one unbroken line',
+    '客户建档、报价单、销售订单、确认即出库——单据层层衔接，报价直接带进订单。确认时缺料只提示不拦路，转生产、发货各走各的闸口。': 'Customer profiles, quotes, sales orders, confirm-to-ship — documents chain together and quotes carry straight into orders. Shortages only warn at confirmation; production and shipping keep their own gates.',
+    'RFERP · 订单确认': 'RFERP · Order confirmation',
+    '客户': 'Customer',
+    '恒达家电': 'Hengda Appliances',
+    '明细': 'Items',
+    'AF-200 ×200 · 单价 299': 'AF-200 ×200 · unit 299',
+    '确认订单': 'Confirm order',
+    '缺料提示：外壳缺口 110（不阻断，可先确认）': 'Shortage: shell short by 110 (non-blocking, confirm anyway)',
+    '报价单': 'Quotation',
+    '299 元/台': '299/unit',
+    '销售订单': 'Sales order',
+    '恒达家电 · 已确认': 'Hengda Appliances · confirmed',
+    '销售出库': 'Sales shipment',
+    '批次分配 ✓': 'Batch allocated ✓',
+    '报价带价入单': 'Quotes carry prices into orders',
+    '转生产 · 行剩余上限': 'To production · per-line caps',
+    '确认即扣成品': 'Confirm deducts finished goods',
+    '报价直达订单': 'Quotes go straight to orders',
+    '缺料提示不阻断': 'Shortage warns, never blocks',
+    '作废全量回滚': 'Void rolls back everything',
+    '02 · 供应商与采购': '02 · Suppliers & Purchasing',
+    '该买什么，': 'What to buy —',
+    '系统先算给你': 'the system does the math',
+    '建议采购实时聚合：订单需求减可用、再减在途，缺口直接列在采购页顶部。采购单确认收货即生成零件批次，最近报价自动带出。': 'Suggested purchasing aggregates live: order demand minus available, minus in-transit — the gap sits at the top of the purchasing page. Confirming a receipt creates parts batches; latest quotes prefilled.',
+    'RFERP · 收货确认': 'RFERP · Receipt confirmation',
+    '采购单': 'Purchase order',
+    'PO-1031 · 塑料外壳 ×900': 'PO-1031 · Plastic shell ×900',
+    '本次收货': 'Receiving now',
+    '720（溢收 20 显性记录）': '720 (20 over-receipt logged)',
+    '确认收货': 'Confirm receipt',
+    '库存同步上涨 · 在途自动减少': 'Stock rises at once · in-transit down',
+    '订单需求': 'Order demand',
+    '可用库存': 'Available',
+    '在途': 'In transit',
+    '缺口 305': 'Gap 305',
+    '建议采购 · 实时聚合': 'Suggested purchasing · live',
+    'PO-1031 · 收货即入库批次': 'PO-1031 · receipt creates batches',
+    '需求 − 可用 − 在途': 'Demand − available − in-transit',
+    '收货生成入库批次': 'Receipts create parts batches',
+    '溢收 ≤105% 留痕': 'Over-receipt ≤105% logged',
+    '03 · 委外加工': '03 · Outsourcing',
+    '外发的料，回来的货，': 'Parts out, goods back —',
+    '都有单': 'every step on record',
+    '委外单登记发料与加工费：发料即从本仓扣减、退料随时可冲回；收货直接生成成品批次入库，加工费随单留档。': 'Outsourcing orders track issued parts and processing fees: issuing deducts from your warehouse, returns reverse it anytime; receipts create finished-goods batches directly, fees stay on the order.',
+    'RFERP · 委外收货': 'RFERP · Outsourced receipt',
+    '委外单': 'Outsourcing order',
+    'OW-0031 · 外壳喷涂 ×200': 'OW-0031 · Shell coating ×200',
+    '120 · 生成成品批次': '120 · creates a finished batch',
+    '发料 200 已扣 · 退料可冲回 · 加工费 2.5 元/件': '200 issued & deducted · returns reversible · fee 2.5/unit',
+    '本仓': 'Home warehouse',
+    '外壳坯 ×200': 'Shell blanks ×200',
+    '发料': 'Issue',
+    '委外加工厂': 'Partner factory',
+    '收货': 'Receive',
+    '收货入本仓': 'Received into home warehouse',
+    '成品批次 RK-0061': 'Finished batch RK-0061',
+    '发料即扣 · 退料可冲回': 'Issue deducts · returns reversible',
+    '加工费随单留档 · 可覆盖': 'Fees stored on order · editable',
+    '发料即扣可退': 'Issue deducts, reversible',
+    '收货生成成品批次': 'Receipts create finished batches',
+    '加工费随单': 'Fees on the order',
+    '04 · 零件入库': '04 · Parts Inbound',
+    '入库就是顺手记一笔': 'Inbounding is one quick entry',
+    '选零件、填数量、定货位，一次提交。货架格子、库存数、操作流水三处同时更新——不用拿本子抄了月底再补录。': 'Pick a part, enter the quantity, set the slot — one submit updates the shelf grid, stock and audit trail at once. No paper notes, no month-end backfill.',
+    'RFERP · 入库单': 'RFERP · Inbound note',
+    '零件': 'Part',
+    'M003 塑料外壳': 'M003 Plastic shell',
+    '数量': 'Quantity',
+    '库位': 'Slot',
+    '确认入库': 'Confirm inbound',
+    '货架 A-03 · 库存 90 → 190 · 流水同步写入': 'Shelf A-03 · stock 90 → 190 · trail written',
+    'A-03 库存（件）': 'A-03 stock (pcs)',
+    '入库口': 'Inbound gate',
+    '库存 90 → 190 实时': 'Stock 90 → 190 live',
+    '流水同步写入': 'Trail written in sync',
+    '无需月底补录': 'No month-end backfill',
+    '05 · BOM 管理': '05 · BOM',
+    '先有 BOM，才有备料': 'First the BOM, then the picking',
+    '把每种零件的用量登记清楚，带损耗率。排产 200 台时按 BOM 自动折算需求，缺多少、备多少，不用拿计算器一项项乘。': 'Register usage per part with scrap rates. Planning 200 units derives demand from the BOM automatically — prepare exactly the gap, no calculator math.',
+    'RFERP · BOM 登记': 'RFERP · BOM entry',
+    '产品': 'Product',
+    'AF-200 空气炸锅': 'AF-200 Air fryer',
+    'M004 加热盘': 'M004 Heating plate',
+    '用量': 'Usage',
+    '×1 · 损耗 3%': '×1 · 3% scrap',
+    '加入 BOM': 'Add to BOM',
+    '已配 4 种零件 · 含损耗 · 按计划台数折算': '4 parts configured · scrap included · scaled by planned units',
+    'M001 电源线 ×1': 'M001 Power cord ×1',
+    'M002 温控器 ×1': 'M002 Thermostat ×1',
+    'M003 外壳 ×1': 'M003 Shell ×1',
+    'M004 加热盘 ×1': 'M004 Heating plate ×1',
+    '用量 × 损耗 3%': 'Usage × 3% scrap',
+    '按 200 台折算': 'Scaled to 200 units',
+    '缺多少备多少': 'Prepare the gap',
+    '06 · 生产批次': '06 · Production Batches',
+    '开批、领料、完工，': 'Open, pick, finish —',
+    '一步是一步': 'step by step',
+    '订单可一键转生产：批次先进「待确认」，备料确认通过才排产；投料按零件覆盖入库批次，用量两位小数、库存不足不许保存。本批临时加用料？BOM 外直接记，事后可查。': 'One click turns an order into production: batches start as “pending” and schedule only after material confirmation; picking overrides inbound batches per part, usage to two decimals, insufficient stock refuses to save. Extra parts this batch? Record outside the BOM — auditable later.',
+    'RFERP · 批次开单': 'RFERP · New batch',
+    '计划': 'Plan',
+    '200 台': '200 units',
+    '开工': 'Start',
+    '开生产批次': 'Open production batch',
+    '状态：待确认 → 待生产 → 生产中 → 已完成': 'Status: Pending → Ready → Running → Finished',
+    '本批 200 台 · 批次 B-2081': '200 units this batch · B-2081',
+    '整机数跟计划': 'Unit count follows plan',
+    '待生产 → 已完成': 'Ready → Finished',
+    '逐段留痕': 'Traced end to end',
+    '07 · 批次追溯': '07 · Traceability',
+    '出了质量问题，': 'When quality issues hit,',
+    '倒查有据': 'the trail has answers',
+    '从成品批次一路追到原料批次，也能反过来查一批零件影响了哪些成品。批次号、产品、零件、零件批次号四种查法，只输片段就命中，结果高亮。': 'Chase a finished batch back to raw materials, or forward from a parts batch to affected goods. Search by batch no., product, part or parts batch — partial matches hit, results highlighted.',
+    'RFERP · 追溯查询': 'RFERP · Trace query',
+    '查询': 'Query',
+    '批次 B-2081': 'Batch B-2081',
+    '方向': 'Direction',
+    '反查原料批次': 'Back to raw batches',
+    '开始追溯': 'Start tracing',
+    '四种模式片段命中 · 按批分组 · 上限 500 条': '4 modes, partial match · grouped by batch · 500 max',
+    '成品': 'Finished',
+    '装配': 'Assembly',
+    '装配批 PL-1012': 'Assembly PL-1012',
+    '领料': 'Picking',
+    '领料 PL-0930': 'Picking PL-0930',
+    '原料入库': 'Raw inbound',
+    '10-18 入库': 'Inbound 10-18',
+    '08 · 库存与成品': '08 · Stock & Finished Goods',
+    '缺料不该等': 'Shortages shouldn’t wait',
+    '月底盘点才发现': 'for month-end stocktaking',
+    '零件设预警线，出库、盘点实时反映，跌破警戒线立刻标红。完工的成品按批次入成品库存，逐批盘点、余量即改，发多少货都对着批次来。': 'Parts carry alert lines; shipping and counts reflect live, and crossing the line turns red. Finished goods enter stock batch by batch — count per batch, adjust on the spot, every shipment references a batch.',
+    'RFERP · 出库单': 'RFERP · Outbound note',
+    '经手': 'Handler',
+    '张三': 'Zhang San',
+    '提交出库': 'Submit outbound',
+    'M004 库存 60 → 10 · 低于预警线': 'M004 stock 60 → 10 · below alert line',
+    '预警线 50': 'Alert line 50',
+    '低于预警线': 'Below alert line',
+    'M004 跌破预警线': 'M004 crosses the alert line',
+    '即时标红': 'Red instantly',
+    '不用月底对账': 'No month-end reconciling',
+    '09 · 财务': '09 · Finance',
+    '应收应付，': 'Receivables & payables,',
+    '笔笔有核销': 'every one settled',
+    '出库生成应收、收货生成应付，收款付款支持多单核销：金额由核销合计自动得出，超过余款直接拦截，作废互锁、回滚到底。': 'Shipping creates receivables, receipts create payables; payments settle multiple documents at once — amounts derive from the allocation, over-allocation is blocked, voiding locks both sides and rolls back fully.',
+    'RFERP · 收款核销': 'RFERP · Payment settlement',
+    '本次核销': 'Allocating now',
+    'CK-1044 余 8970 → 核销 8970': 'CK-1044 due 8970 → allocate 8970',
+    '确认收款': 'Confirm payment',
+    '核销超额会被拦 · 预收可留作下次抵扣': 'Over-allocation blocked · prepayments roll forward',
+    '出库 CK-1044': 'Shipment CK-1044',
+    '→ 应收 8970': '→ Receivable 8970',
+    '收货 GR-1031': 'Receipt GR-1031',
+    '→ 应付 17400': '→ Payable 17400',
+    '收款 SK-1052': 'Payment SK-1052',
+    '多单核销 ✓': 'Multi-doc ✓',
+    '付款 FK-1040': 'Payment FK-1040',
+    '按余款核销 ✓': 'Settles balance ✓',
+    '资金': 'Cash',
+    '应收未结': 'AR open',
+    '应付未结': 'AP open',
+    '净现金流': 'Net cash flow',
+    '核销超额拦截 · 作废互锁回滚': 'Over-allocation blocked · void interlocked',
+    '应收应付自动生成': 'AR/AP auto-generated',
+    '多单核销': 'Multi-doc settlement',
+    '作废互锁': 'Void interlocked',
+    '10 · 操作记录': '10 · Audit Log',
+    '每一笔改动': 'Every change',
+    '都有底档': 'leaves a record',
+    '谁在几点把库存从 60 改到 10，字段级留痕，改不动也删不掉。出了争议翻记录，不靠回忆。': 'Who changed stock from 60 to 10, and when — field-level records that cannot be edited or deleted. Disputes are settled by records, not memory.',
+    'RFERP · 操作记录': 'RFERP · Audit log',
+    '对象': 'Object',
+    '变更': 'Change',
+    '库存 60 → 10': 'Stock 60 → 10',
+    '操作人': 'Operator',
+    '查看留痕': 'View trail',
+    '记录不可修改 · 支持导出 CSV': 'Immutable · CSV export',
+    '记录 #A-1031 · 出库': 'Record #A-1031 · outbound',
+    'M004 加热盘 · 库存 · 张三 · 10-30 15:42': 'M004 Heating plate · stock · Zhang San · 10-30 15:42',
+    '字段留痕': 'Field trail',
+    '字段级留痕': 'Field-level trail',
+    '改不动删不掉': 'Immutable, undeletable',
+    '可导出 CSV': 'CSV export',
+    '11 · 用户与权限': '11 · Users & Roles',
+    '仓管改不了价格，': 'Warehouse can’t touch prices;',
+    '生产看不见成本': 'production can’t see costs',
+    '七个岗位预设：管理员、老板、销售、采购、仓管、生产、财务，越权的菜单根本不出现。售价、进价、成本、毛利、资金五类价格，还能按角色与开关逐项控制。': 'Seven role presets — admin, boss, sales, purchasing, warehouse, production, finance; unauthorized menus simply don’t appear. Five price types (sale, purchase, cost, margin, cash) controlled per role and switch.',
+    'RFERP · 角色权限': 'RFERP · Roles',
+    '管理员': 'Admin',
+    '老板': 'Boss',
+    '仓管': 'Warehouse',
+    '生产': 'Production',
+    '管理员：全部模块可写，价格全可见': 'Admin: all modules writable, all prices visible',
+    '零件库存': 'Parts stock',
+    '系统': 'System',
+    '可写': 'Writable',
+    '只读': 'Read-only',
+    '无该菜单': 'Menu hidden',
+    '价格可见性逐项可控 →': 'Price visibility, item by item →',
+    '可写 / 只读 / 无菜单': 'Writable / Read-only / Hidden',
+    '七个岗位预设': 'Seven role presets',
+    '价格逐项可控': 'Prices controlled per item',
+    '12 · 备份与存储': '12 · Backup & Storage',
+    '数据是你的，': 'Your data is yours —',
+    '随时拿得走': 'take it anytime',
+    '一键备份成 SQL 文件，本地和云端各存一份；恢复前自动生成 pre_restore 副本。单机用 SQLite，多台电脑局域网共用一套 MySQL，权限口径完全一致。': 'One-click backup to SQL files, kept locally and in the cloud; a pre_restore snapshot is created before every restore. Single PCs run SQLite, LANs share one MySQL — permission rules identical.',
+    'RFERP · 备份与存储': 'RFERP · Backup & storage',
+    '范围': 'Scope',
+    '全库': 'Full database',
+    '方式': 'Method',
+    '位置': 'Location',
+    '本地 + 云端': 'Local + cloud',
+    '立即备份': 'Back up now',
+    '恢复前自动生成 pre_restore_ 副本': 'pre_restore_ snapshot auto-created before restore',
+    'rferp 库': 'rferp database',
+    '本地': 'Local',
+    '云端': 'Cloud',
+    '恢复前留副本': 'Snapshot before restore',
+    '现在，把仓库管起来': 'Run your warehouse, starting now',
+    'Windows 10 / 11（64 位）。安装包自带运行时；缺少 WebView2 时会在首次启动引导安装。': 'Windows 10 / 11 (64-bit). The installer bundles its runtime; missing WebView2 is guided on first launch.',
+    '更新包使用 Ed25519 签名校验，验签不过不会安装。最新版本': 'Updates are Ed25519 signature-verified — failed checks never install. Latest:',
+    '下载安装包': 'Download installer',
+    '便携版 .zip': 'Portable .zip',
+    '版本更新记录 →': 'Release notes →',
+    '安装包约': 'Installer ≈',
+    'MB · 便携版约': 'MB · portable ≈',
+    'MB · 点击即下载，不跳转页面': 'MB · click to download, no redirects',
+    '这是': 'This is the ',
+    '免费试用版': 'free trial',
+    '（制造域功能）。制造 / 商贸 / 工贸版为全量内容，': '(manufacturing scope). Manufacturing / Commerce / Industry & Trade editions are full content, ',
+    '来信议价获取 →': 'email us for a quote →',
+    'RFERP · 仁风仓库管理系统': 'RFERP · Renfeng Warehouse Management System',
+    '联系我们 →': 'Contact us →',
+    '回到顶部 ↑': 'Back to top ↑',
+    '每一版更新，一页看完': 'Every release, on one page',
+    '试用版的完整更新记录：更新内容、安装包、下载次数都在这一页——': 'The trial’s full release history: notes, installers and download counts, all on this page — ',
+    '不跳转、直接下': 'no redirects, straight download',
+    '当前最新': 'Latest:',
+    '· 更新包经 Ed25519 签名校验，验签不过不会安装': ' · updates are Ed25519 signature-verified',
+    '正在拉取版本列表…': 'Fetching release list…',
+    '← 试用版下载': '← Trial download',
+    '获取全量内容，或谈谈定制': 'Full editions, or a custom build',
+    '试用版免费，本页直接下载；制造 / 商贸 / 工贸版为全量内容，来信议价获取。': 'The trial is free — download it right here. Manufacturing / Commerce / Industry & Trade are full editions; email us for a quote.',
+    '选型拿不准、想要贴合自己生意的调整，直接写邮件：': 'Unsure which fits, or want it tailored to your business? Write to ',
+    '四个版本': 'Four editions',
+    '制造版': 'Manufacturing',
+    '商贸版': 'Commerce',
+    '工贸版': 'Industry & Trade',
+    '试用版': 'Trial',
+    '适合谁': 'Best for',
+    '工厂 · 生产制造': 'Factories · manufacturing',
+    '贸易 · 流通 · 门店': 'Trade · distribution · retail',
+    '前店后厂 · 工贸一体': 'Front shop, back factory · both in one',
+    '想先试用看看': 'Want to try first',
+    '功能域': 'Scope',
+    '全量：零件 / BOM / 生产 / 委外 / 财务': 'Full: parts / BOM / production / outsourcing / finance',
+    '纯购销：不含零件 / BOM / 生产 / 委外': 'Trading only: no parts / BOM / production / outsourcing',
+    '制造 + 商贸并存': 'Manufacturing + trading in one',
+    '同制造版': 'Same as Manufacturing',
+    '采购口径': 'Purchasing',
+    '只买零件': 'Parts only',
+    '只买成品': 'Finished goods only',
+    '逐行自选零件或成品': 'Pick parts or goods per line',
+    '有 · 可关': 'Yes · optional',
+    '不含': 'Not included',
+    '获取方式': 'How to get it',
+    '来信议价': 'Email for a quote',
+    '本页免费下载': 'Free download here',
+    '版本获取': 'Getting an edition',
+    '全量版本，来信议价': 'Full editions, quoted by email',
+    '试用版免费，本页直接下载；制造版、商贸版、工贸版为全量内容，按版本形态与部署规模议价，成交后发送对应安装包，部署与运维文档随包附上。四个版本同一套核心构建，界面与操作习惯一致。': 'The trial is free to download here. Manufacturing, Commerce and Industry & Trade are full editions, priced by edition shape and deployment size — once agreed, installers ship by email with deployment & ops docs. All four share one core build with the same interface and workflow.',
+    '来信议价获取': 'Email for a quote',
+    '本页下载试用版': 'Download the trial here',
+    '定制化内容': 'Custom work',
+    '按你的生意，改这一份系统': 'Tailored to how you run things',
+    '模块裁剪、单据与流程调整、局域网多机落地、价格与权限口径适配——把业务场景写进邮件，逐条评估、方案与费用一并报价、按排期交付；部署求助与使用交流同样回邮件。': 'Module trimming, document & flow adjustments, LAN multi-PC setup, price & permission policies — describe your scenario by email; we evaluate item by item, quote the plan and cost together, deliver on schedule. Deployment help and feedback also by email.',
+    '发邮件谈定制': 'Email about custom work',
+    '来信请附上业务场景与期望版本，便于报价与对口安排；所有沟通与交付都通过邮件进行。': 'Please include your business scenario and target edition so quotes land accurately; all communication and delivery happens over email.',
+  };
+  const DONE_EN = {
+    '✓ 订单已确认 · 可转生产': '✓ Order confirmed · can convert',
+    '✓ 已收货 · 批次 RK-0058 生成': '✓ Received · batch RK-0058 created',
+    '✓ 成品批次 RK-0061 已入本仓': '✓ Finished batch RK-0061 in home warehouse',
+    '✓ 已入库': '✓ Inbound recorded',
+    '✓ 已加入 BOM': '✓ Added to BOM',
+    '✓ 批次 B-2081 已开工': '✓ Batch B-2081 opened',
+    '✓ 追到 3 个上游批次': '✓ Traced 3 upstream batches',
+    '✓ 已出库': '✓ Outbound recorded',
+    '✓ 已收款 · 余款 0': '✓ Paid · balance 0',
+    '✓ 已定位到这条记录': '✓ Located this record',
+  };
+  let lang = 'zh';
+  try {
+    lang = localStorage.getItem('rferp-lang') === 'en' ? 'en' : 'zh';
+  } catch {
+    /* 无存储默认中文 */
+  }
+  /* 一次性收集静态文本节点；发布屏内容是动态渲染的，由它自己的监听器按语言重画 */
+  const nodes = [];
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+    acceptNode(n) {
+      const p = n.parentElement;
+      if (!p || p.closest('script,style')) return NodeFilter.FILTER_REJECT;
+      return n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+    },
+  });
+  while (walker.nextNode()) nodes.push({ node: walker.currentNode, zh: walker.currentNode.nodeValue });
+  function apply() {
+    for (const it of nodes) {
+      const zh = it.zh.trim();
+      const en = lang === 'en' ? ZH_EN[zh] : undefined;
+      it.node.nodeValue = en !== undefined ? it.zh.replace(zh, en) : it.zh;
+    }
+    document.querySelectorAll('[data-done]').forEach((el) => {
+      const zh = el.getAttribute('data-done');
+      const en = lang === 'en' ? DONE_EN[zh] : undefined;
+      if (en !== undefined) el.setAttribute('data-done', en);
+    });
+    document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+    document.title =
+      lang === 'en' ? 'RFERP · Renfeng Warehouse Management System' : 'RFERP · 仁风仓库管理系统';
+    document.querySelectorAll('.lang-switch [data-lang]').forEach((b) => {
+      b.classList.toggle('is-on', b.dataset.lang === lang);
+    });
+    /* 在 window 上派发：CustomEvent 默认不冒泡，document 派发到不了 window 监听器 */
+    window.dispatchEvent(new CustomEvent('rferp:langchange', { detail: lang }));
+    try {
+      localStorage.setItem('rferp-lang', lang);
+    } catch {
+      /* 忽略 */
+    }
+  }
+  document.querySelectorAll('.lang-switch [data-lang]').forEach((b) => {
+    b.addEventListener('click', () => {
+      if (b.dataset.lang === lang) return;
+      lang = b.dataset.lang;
+      apply();
+    });
+  });
+  if (lang === 'en') apply();
 })();
 
 </script>
