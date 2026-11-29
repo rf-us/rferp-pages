@@ -228,29 +228,29 @@ ol {
 .side-nav:hover .side-pin { opacity: 1; }
 .side-pin:hover { color: var(--primary); border-color: var(--primary-border); }
 .side-pin svg { transition: transform 0.25s ease; }
-body.side-pinned .side-pin {
+body.nav-pinned .side-pin {
   opacity: 1;
   color: var(--primary);
   background: var(--primary-subtle);
   border-color: var(--primary-border);
 }
-body.side-pinned .side-pin svg { transform: rotate(-45deg); }
+body.nav-pinned .side-pin svg { transform: rotate(-45deg); }
 
 @media (min-width: 901px) {
-  body.side-peek .side-nav {
+  body.nav-peek .side-nav {
     transition: transform 0.3s var(--ease-out), box-shadow 0.3s ease;
   }
-  body.side-peek:not(.side-open):not(.side-pinned) .side-nav {
+  body.nav-peek:not(.nav-open):not(.nav-pinned) .side-nav {
     transform: translateX(calc(-100% + 18px));
   }
-  body.side-peek:not(.side-open):not(.side-pinned) .side-nav:focus-within {
+  body.nav-peek:not(.nav-open):not(.nav-pinned) .side-nav:focus-within {
     transform: none;
   }
-  body.side-peek.side-open .side-nav,
-  body.side-peek.side-pinned .side-nav {
+  body.nav-peek.nav-open .side-nav,
+  body.nav-peek.nav-pinned .side-nav {
     box-shadow: 14px 0 34px rgba(23, 33, 31, 0.08);
   }
-  body.side-peek:not(.side-open):not(.side-pinned) .side-peek {
+  body.nav-peek:not(.nav-open):not(.nav-pinned) .side-peek {
     display: flex;
   }
 }
@@ -3326,17 +3326,134 @@ body.deck-on { overflow: hidden; height: 100vh; }
   to { transform: translate3d(10%, -8%, 0) scale(1.08); }
 }
 
+/* ---- 首页概念构图：logo 严格居中（双层旋转环带），文字纵队从徽章正下方展开 ---- */
 .hero-grid {
   height: 100%;
-  display: grid;
-  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
-  align-items: center;
-  gap: clamp(32px, 4vw, 72px);
   max-width: 1240px;
   margin: 0 auto;
   padding: 0 clamp(28px, 4vw, 60px);
   position: relative;
   z-index: 1;
+}
+.h-eyebrow {
+  position: absolute;
+  top: clamp(24px, 5vh, 44px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  margin: 0;
+}
+
+/* 中央徽章：外环带业务域环形文字缓慢顺转，内虚线环反向更慢，logo 居中。
+   居中用 inset:0+margin:auto——fx 入场结束会把 transform 归零，不能靠 transform 定位 */
+.h-emblem {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: clamp(220px, 30vh, 272px);
+  height: clamp(220px, 30vh, 272px);
+}
+.h-emblem__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.h-orbit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.h-orbit__ring {
+  fill: none;
+  stroke: rgba(15, 118, 110, 0.17);
+  stroke-width: 1;
+}
+.h-orbit__spin { animation: orbit-spin 90s linear infinite; transform-origin: 160px 160px; }
+.h-orbit__text {
+  font-size: 13px;
+  letter-spacing: 3px;
+  fill: rgba(15, 118, 110, 0.55);
+}
+.h-orbit__ring2 {
+  fill: none;
+  stroke: rgba(15, 118, 110, 0.24);
+  stroke-width: 1;
+  stroke-dasharray: 2 7;
+  animation: orbit-spin-rev 64s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes orbit-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes orbit-spin-rev {
+  to { transform: rotate(-360deg); }
+}
+.h-emblem__halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 58%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(15, 118, 110, 0.1), transparent 70%);
+}
+.h-emblem__mark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 40%;
+  aspect-ratio: 912 / 679;
+  background: var(--primary);
+  -webkit-mask: var(--mark-img) center / contain no-repeat;
+  mask: var(--mark-img) center / contain no-repeat;
+  filter: drop-shadow(0 10px 26px rgba(15, 118, 110, 0.22));
+}
+
+/* 徽章正下方的文字纵队 */
+.h-copy {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(50% + clamp(124px, calc(15vh + 14px), 152px));
+  width: min(680px, 94%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.screen--hero .h-copy h1 {
+  margin: 0 0 12px;
+  font-size: clamp(30px, 5.6vh, 44px);
+  line-height: 1.08;
+}
+.h-copy .h-lead { margin: 0 0 16px; font-size: 14px; line-height: 1.75; }
+.h-copy .h-stats {
+  justify-content: center;
+  gap: clamp(16px, 2vw, 30px);
+  margin: 0 0 14px;
+  padding: 10px 0;
+  width: 100%;
+}
+.h-copy .h-actions { justify-content: center; margin: 0; }
+.screen--hero .scrollhint { bottom: 14px; }
+/* 矮屏（笔记本 768 高）：徽章与文字纵队收紧，保证按钮完整可见 */
+@media (max-height: 820px) {
+  .h-emblem {
+    width: clamp(200px, 28vh, 260px);
+    height: clamp(200px, 28vh, 260px);
+  }
+  .h-copy {
+    top: calc(50% + clamp(112px, calc(14vh + 10px), 142px));
+  }
+  .screen--hero .h-copy h1 { font-size: clamp(28px, 4.8vh, 40px); }
+  .h-copy .h-lead { margin-bottom: 10px; }
+  .h-copy .h-stats { margin-bottom: 10px; padding: 7px 0; }
+  .screen--hero .scrollhint { display: none; }
 }
 
 .h-eyebrow {
@@ -4009,20 +4126,19 @@ body[data-mode='flow'] .ghost { display: none; }
 
 @media (max-width: 900px) {
   .deck-viewport { margin-left: 0; }
+  /* 移动流式：概念构图退回流内居中排布 */
   .hero-grid {
-    grid-template-columns: 1fr;
-    gap: 34px;
-    padding-top: 84px;
+    height: auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 76px;
     padding-bottom: 64px;
   }
-  .h-index {
-    width: 100%;
-    margin: 0;
-    padding-left: 20px;
-  }
-  .h-index__row { padding: 12px 0; gap: 8px; }
-  .h-index__leader { display: none; }
-  .h-index__meta { white-space: normal; text-align: right; margin-left: auto; }
+  .h-eyebrow { position: static; transform: none; margin-bottom: 26px; }
+  .h-emblem { position: static; transform: none; }
+  .h-copy { position: static; transform: none; margin-top: 26px; width: 100%; }
   .beat {
     grid-template-columns: 1fr;
     gap: 26px;
@@ -4037,7 +4153,6 @@ body[data-mode='flow'] .ghost { display: none; }
   .beat--chain .beat { grid-template-columns: 1fr; }
   .beat--chain .beat__top { grid-template-columns: 1fr; gap: 26px; }
   .op { max-width: 420px; }
-  .screen--hero h1 br { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -4046,8 +4161,7 @@ body[data-mode='flow'] .ghost { display: none; }
   .fx, .fx-r { transition-duration: 0.001ms !important; transition-delay: 0ms !important; }
   .scrollhint i, .h-glow--a, .h-glow--b { animation: none !important; }
   .screen--hero::after, .h-eyebrow__tag::before { animation: none !important; }
-  .h-index::after { animation: none !important; }
-  .h-index__row { transition-duration: 0.001ms !important; transition-delay: 0ms !important; }
+  .h-orbit__spin, .h-orbit__ring2 { animation: none !important; }
   .btn--primary::after { display: none; }
   .side-nav { transition: none !important; }
 }
@@ -4125,74 +4239,45 @@ body[data-mode='flow'] .ghost { display: none; }
           <div class="h-glow h-glow--a" aria-hidden="true"></div>
           <div class="h-glow h-glow--b" aria-hidden="true"></div>
           <div class="screen-inner hero-grid">
+            <p class="h-eyebrow fx" style="--i: 0"><span class="h-eyebrow__tag">RFERP</span>面向小微工厂的进销存 · 生产 · 财务</p>
+
+            <!-- 中央徽章：logo 正中央，环形文字 = 六大业务域 -->
+            <div class="h-emblem fx" style="--i: 1">
+              <div class="h-emblem__inner">
+                <span class="h-emblem__halo" aria-hidden="true"></span>
+                <svg class="h-orbit" viewBox="0 0 320 320" aria-hidden="true">
+                  <defs>
+                    <path id="orbitText" d="M 160 28 a 132 132 0 1 1 -0.01 0" fill="none" />
+                  </defs>
+                  <circle class="h-orbit__ring" cx="160" cy="160" r="132" />
+                  <g class="h-orbit__spin">
+                    <text class="h-orbit__text">
+                      <textPath href="#orbitText">销售 · 采购 · 委外 · 库存 · 生产 · 财务 · 销售 · 采购 · 委外 · 库存 · 生产 · 财务 ·</textPath>
+                    </text>
+                  </g>
+                  <circle class="h-orbit__ring2" cx="160" cy="160" r="103" />
+                </svg>
+                <span class="h-emblem__mark" aria-hidden="true"></span>
+              </div>
+            </div>
+
             <div class="h-copy">
-              <p class="h-eyebrow fx" style="--i: 0"><span class="h-eyebrow__tag">RFERP</span>面向小微工厂的进销存 · 生产 · 财务</p>
-              <h1 class="fx" style="--i: 1">仁风仓库<br /><span class="h-grad">管理系统</span></h1>
-              <p class="h-lead fx" style="--i: 2">
-                报价、订单、采购、生产、委外、财务，一间小厂的全部家当，<br />一个系统管完。每笔出入库都留痕，每个批次都能追到原料。
+              <h1 class="fx" style="--i: 2">仁风仓库<br /><span class="h-grad">管理系统</span></h1>
+              <p class="h-lead fx" style="--i: 3">
+                报价、订单、采购、生产、委外、财务——一间小厂的全部家当，一个系统管完。
               </p>
-              <div class="h-stats fx" style="--i: 3">
+              <div class="h-stats fx" style="--i: 4">
                 <div class="h-stat"><b><span data-count="17">0</span></b><span>个功能模块</span></div>
                 <div class="h-stat"><b><span data-count="6">0</span></b><span>大业务域</span></div>
                 <div class="h-stat"><b><span data-count="7">0</span></b><span>类角色权限</span></div>
                 <div class="h-stat"><b><span data-count="100">0</span>%</b><span>数据本地留存</span></div>
               </div>
-              <div class="h-actions fx" style="--i: 4">
+              <div class="h-actions fx" style="--i: 5">
                 <a class="btn btn--primary" href="https://github.com/rf-us/RFERP/releases/latest" target="_blank" rel="noreferrer">
                   下载最新版
                 </a>
                 <a class="btn btn--ghost" href="#catalog" data-go="1">查看功能 <span class="arr">↓</span></a>
               </div>
-              <p class="h-meta fx" style="--i: 5">
-                <span class="h-badge">Windows 10 / 11</span>
-                <span class="h-badge">单机 SQLite</span>
-                <span class="h-badge">多机 MySQL</span>
-                <span class="h-badge">中文界面</span>
-                <span class="h-badge">最新 <b data-app-version>v2.1.1</b></span>
-              </p>
-            </div>
-
-            <div class="h-index fx-r" style="--i: 2">
-              <p class="h-index__kicker">六大业务域 · 17 个模块</p>
-              <ul class="h-index__list">
-                <li class="h-index__row" style="--i: 0">
-                  <span class="h-index__no">01</span>
-                  <span class="h-index__name">概览</span>
-                  <span class="h-index__leader" aria-hidden="true"></span>
-                  <span class="h-index__meta">工作台 · 统计分析</span>
-                </li>
-                <li class="h-index__row" style="--i: 1">
-                  <span class="h-index__no">02</span>
-                  <span class="h-index__name">销售</span>
-                  <span class="h-index__leader" aria-hidden="true"></span>
-                  <span class="h-index__meta">客户 · 报价 · 订单 · 出库</span>
-                </li>
-                <li class="h-index__row" style="--i: 2">
-                  <span class="h-index__no">03</span>
-                  <span class="h-index__name">采购</span>
-                  <span class="h-index__leader" aria-hidden="true"></span>
-                  <span class="h-index__meta">供应商 · 采购 · 委外</span>
-                </li>
-                <li class="h-index__row" style="--i: 3">
-                  <span class="h-index__no">04</span>
-                  <span class="h-index__name">生产与库存</span>
-                  <span class="h-index__leader" aria-hidden="true"></span>
-                  <span class="h-index__meta">产品 · 零件 · BOM · 生产</span>
-                </li>
-                <li class="h-index__row" style="--i: 4">
-                  <span class="h-index__no">05</span>
-                  <span class="h-index__name">财务</span>
-                  <span class="h-index__leader" aria-hidden="true"></span>
-                  <span class="h-index__meta">应收应付 · 核销 · 资金</span>
-                </li>
-                <li class="h-index__row" style="--i: 5">
-                  <span class="h-index__no">06</span>
-                  <span class="h-index__name">系统</span>
-                  <span class="h-index__leader" aria-hidden="true"></span>
-                  <span class="h-index__meta">操作记录 · 备份 · 用户</span>
-                </li>
-              </ul>
-              <p class="h-index__foot">每笔出入库与批次变更都在同一套数据里</p>
             </div>
           </div>
           <a class="scrollhint" href="#sales" data-go="1">
@@ -5755,17 +5840,17 @@ function heroCounts() {
   });
 }
 
-/* hero 业务域索引：指针悬停时给整块一点跟随位移，克制的视差 */
+/* hero 中央徽章：指针悬停时给徽章一点跟随位移，克制的视差（写在 inner 上，别动居中定位） */
 (() => {
-  const index = document.querySelector('.h-index');
-  if (!index) return;
+  const emblem = document.querySelector('.h-emblem__inner');
+  if (!emblem) return;
   if (!matchMedia('(pointer: fine)').matches) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const target = { x: 0, y: 0 };
   const cur = { x: 0, y: 0 };
   let raf = 0;
   const apply = () => {
-    index.style.transform = `translate3d(${cur.x.toFixed(2)}px, ${cur.y.toFixed(2)}px, 0)`;
+    emblem.style.transform = `translate3d(${cur.x.toFixed(2)}px, ${cur.y.toFixed(2)}px, 0)`;
   };
   const step = () => {
     cur.x += (target.x - cur.x) * 0.12;
@@ -5780,13 +5865,13 @@ function heroCounts() {
   const kick = () => {
     if (!raf) raf = requestAnimationFrame(step);
   };
-  index.addEventListener('mousemove', (e) => {
-    const r = index.getBoundingClientRect();
-    target.x = ((e.clientX - r.left) / r.width - 0.5) * 6;
-    target.y = ((e.clientY - r.top) / r.height - 0.5) * 5;
+  emblem.addEventListener('mousemove', (e) => {
+    const r = emblem.getBoundingClientRect();
+    target.x = ((e.clientX - r.left) / r.width - 0.5) * 10;
+    target.y = ((e.clientY - r.top) / r.height - 0.5) * 8;
     kick();
   });
-  index.addEventListener('mouseleave', () => {
+  emblem.addEventListener('mouseleave', () => {
     target.x = 0;
     target.y = 0;
     kick();
@@ -5955,8 +6040,8 @@ document.querySelectorAll('[data-go]').forEach((el) => {
     /* 无存储就用默认 */
   }
   const sync = () => {
-    document.body.classList.add('side-peek');
-    document.body.classList.toggle('side-pinned', pinned);
+    document.body.classList.add('nav-peek');
+    document.body.classList.toggle('nav-pinned', pinned);
     pin.setAttribute('aria-pressed', pinned ? 'true' : 'false');
     pin.title = pinned ? '取消常驻' : '常驻侧栏';
   };
@@ -5976,13 +6061,13 @@ document.querySelectorAll('[data-go]').forEach((el) => {
   let closeTimer = null;
   const open = () => {
     clearTimeout(closeTimer);
-    document.body.classList.add('side-open');
+    document.body.classList.add('nav-open');
   };
   const scheduleClose = () => {
-    if (pinned || !document.body.classList.contains('side-open')) return;
+    if (pinned || !document.body.classList.contains('nav-open')) return;
     clearTimeout(closeTimer);
     /* 不用 :hover 兜底：鼠标move事件流就是权威信号，期间若回到侧栏会被 open() 清掉计时器 */
-    closeTimer = setTimeout(() => document.body.classList.remove('side-open'), 350);
+    closeTimer = setTimeout(() => document.body.classList.remove('nav-open'), 350);
   };
   window.addEventListener(
     'mousemove',
@@ -6007,16 +6092,16 @@ document.querySelectorAll('[data-go]').forEach((el) => {
   sideNav.addEventListener('click', (e) => {
     if (!e.target.closest('a[data-go]')) return;
     setTimeout(() => {
-      if (!pinned && !sideNav.matches(':hover')) document.body.classList.remove('side-open');
+      if (!pinned && !sideNav.matches(':hover')) document.body.classList.remove('nav-open');
     }, 600);
   });
   document.addEventListener('click', (e) => {
     if (pinned || !desktop()) return;
-    if (!document.body.classList.contains('side-open')) return;
-    if (!sideNav.contains(e.target) && !peek.contains(e.target)) document.body.classList.remove('side-open');
+    if (!document.body.classList.contains('nav-open')) return;
+    if (!sideNav.contains(e.target) && !peek.contains(e.target)) document.body.classList.remove('nav-open');
   });
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !pinned) document.body.classList.remove('side-open');
+    if (e.key === 'Escape' && !pinned) document.body.classList.remove('nav-open');
   });
 })();
 
