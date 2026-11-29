@@ -172,6 +172,89 @@ ol {
   border-right: 0;
 }
 
+/* ---- 侧栏半隐藏：默认留 18px 探边（品牌角标+把手），鼠标近左缘或悬停把手唤出，可钉住常驻 ---- */
+.side-peek {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 18px;
+  z-index: 39;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 0 18px;
+  border: 0;
+  cursor: pointer;
+  background: linear-gradient(90deg, #e7efec 72%, rgba(231, 239, 236, 0));
+  font: inherit;
+  color: var(--fg-subtle);
+}
+.side-peek .side-peek__mark {
+  width: 14px;
+  aspect-ratio: 912 / 679;
+  background: var(--primary);
+  opacity: 0.75;
+  -webkit-mask: var(--mark-img) center / contain no-repeat;
+  mask: var(--mark-img) center / contain no-repeat;
+  flex: none;
+}
+.side-peek .side-peek__grip {
+  width: 4px;
+  height: 46px;
+  margin: auto 0;
+  border-radius: 999px;
+  background: rgba(15, 118, 110, 0.3);
+  transition: background 0.15s ease;
+}
+.side-peek:hover .side-peek__grip { background: var(--primary); }
+
+.side-pin {
+  position: absolute;
+  top: 16px;
+  right: 14px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--fg-subtle);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0.65;
+  transition: opacity 0.15s ease, color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.side-nav:hover .side-pin { opacity: 1; }
+.side-pin:hover { color: var(--primary); border-color: var(--primary-border); }
+.side-pin svg { transition: transform 0.25s ease; }
+body.side-pinned .side-pin {
+  opacity: 1;
+  color: var(--primary);
+  background: var(--primary-subtle);
+  border-color: var(--primary-border);
+}
+body.side-pinned .side-pin svg { transform: rotate(-45deg); }
+
+@media (min-width: 901px) {
+  body.side-peek .side-nav {
+    transition: transform 0.3s var(--ease-out), box-shadow 0.3s ease;
+  }
+  body.side-peek:not(.side-open):not(.side-pinned) .side-nav {
+    transform: translateX(calc(-100% + 18px));
+  }
+  body.side-peek:not(.side-open):not(.side-pinned) .side-nav:focus-within {
+    transform: none;
+  }
+  body.side-peek.side-open .side-nav,
+  body.side-peek.side-pinned .side-nav {
+    box-shadow: 14px 0 34px rgba(23, 33, 31, 0.08);
+  }
+  body.side-peek:not(.side-open):not(.side-pinned) .side-peek {
+    display: flex;
+  }
+}
+
 .side-nav__brand {
   display: flex;
   flex-direction: column;
@@ -3966,6 +4049,7 @@ body[data-mode='flow'] .ghost { display: none; }
   .h-index::after { animation: none !important; }
   .h-index__row { transition-duration: 0.001ms !important; transition-delay: 0ms !important; }
   .btn--primary::after { display: none; }
+  .side-nav { transition: none !important; }
 }
 
 </style>
@@ -3973,8 +4057,19 @@ body[data-mode='flow'] .ghost { display: none; }
   <body>
     <a class="skip-link" href="#sales">跳到功能介绍</a>
 
+    <!-- 侧栏半隐藏时的探边把手（品牌角标 + 把手，悬停/点击唤出侧栏） -->
+    <button class="side-peek" id="sidePeek" type="button" aria-label="展开侧栏" title="展开侧栏">
+      <span class="side-peek__mark" aria-hidden="true"></span>
+      <span class="side-peek__grip" aria-hidden="true"></span>
+    </button>
     <!-- 电脑端侧栏（渐变融入底色） -->
     <aside class="side-nav" aria-label="章节导航">
+      <button class="side-pin" id="sidePin" type="button" aria-pressed="false" aria-label="常驻侧栏" title="常驻侧栏">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 17v5" />
+          <path d="M9 3h6l1 7 2.5 2.5a1 1 0 0 1-.7 1.7H6.2a1 1 0 0 1-.7-1.7L8 10l1-7z" />
+        </svg>
+      </button>
       <a class="side-nav__brand" href="#top" data-go="0">
         <span class="mark" aria-hidden="true"></span>
         <span class="side-nav__name">RFERP</span>
@@ -5845,6 +5940,85 @@ document.querySelectorAll('[data-go]').forEach((el) => {
     go(Number(el.dataset.go) || 0);
   });
 });
+
+/* ---------------- 侧栏半隐藏：近左缘/悬停探边唤出，钉住常驻（记忆在本地） ---------------- */
+(() => {
+  const sideNav = document.querySelector('.side-nav');
+  const peek = document.getElementById('sidePeek');
+  const pin = document.getElementById('sidePin');
+  if (!sideNav || !peek || !pin) return;
+  const PIN_KEY = 'rferp-side-pinned';
+  let pinned = false;
+  try {
+    pinned = localStorage.getItem(PIN_KEY) === '1';
+  } catch {
+    /* 无存储就用默认 */
+  }
+  const sync = () => {
+    document.body.classList.add('side-peek');
+    document.body.classList.toggle('side-pinned', pinned);
+    pin.setAttribute('aria-pressed', pinned ? 'true' : 'false');
+    pin.title = pinned ? '取消常驻' : '常驻侧栏';
+  };
+  sync();
+
+  pin.addEventListener('click', () => {
+    pinned = !pinned;
+    try {
+      localStorage.setItem(PIN_KEY, pinned ? '1' : '0');
+    } catch {
+      /* 忽略 */
+    }
+    sync();
+  });
+
+  const desktop = () => window.matchMedia('(min-width: 901px)').matches;
+  let closeTimer = null;
+  const open = () => {
+    clearTimeout(closeTimer);
+    document.body.classList.add('side-open');
+  };
+  const scheduleClose = () => {
+    if (pinned || !document.body.classList.contains('side-open')) return;
+    clearTimeout(closeTimer);
+    /* 不用 :hover 兜底：鼠标move事件流就是权威信号，期间若回到侧栏会被 open() 清掉计时器 */
+    closeTimer = setTimeout(() => document.body.classList.remove('side-open'), 350);
+  };
+  window.addEventListener(
+    'mousemove',
+    (e) => {
+      if (!desktop() || pinned) return;
+      if (e.clientX <= 36) {
+        open();
+        return;
+      }
+      /* target 可能是非元素（合成事件/极少数边缘），contains 前先判型，别让异常打断调度 */
+      const overSide = e.target instanceof Element && sideNav.contains(e.target);
+      if (overSide) open();
+      else scheduleClose();
+    },
+    { passive: true },
+  );
+  sideNav.addEventListener('mouseenter', open);
+  sideNav.addEventListener('mouseleave', scheduleClose);
+  peek.addEventListener('mouseenter', open);
+  peek.addEventListener('click', open);
+  /* 点了导航跳屏后，若未钉住且鼠标不在侧栏上，稍候收回 */
+  sideNav.addEventListener('click', (e) => {
+    if (!e.target.closest('a[data-go]')) return;
+    setTimeout(() => {
+      if (!pinned && !sideNav.matches(':hover')) document.body.classList.remove('side-open');
+    }, 600);
+  });
+  document.addEventListener('click', (e) => {
+    if (pinned || !desktop()) return;
+    if (!document.body.classList.contains('side-open')) return;
+    if (!sideNav.contains(e.target) && !peek.contains(e.target)) document.body.classList.remove('side-open');
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !pinned) document.body.classList.remove('side-open');
+  });
+})();
 
 /* ---------------- 模式切换（deck ⇄ 流式） ---------------- */
 
