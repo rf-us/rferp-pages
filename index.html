@@ -3702,6 +3702,152 @@ body[data-mode='flow'] .scrollhint {
   .contact-card { padding: 16px 20px; gap: 7px; }
   .contact-card__desc { line-height: 1.7; }
   .contact-card__links { padding-top: 4px; }
+  .rl { height: calc(100vh - 300px); }
+}
+
+/* ---- 版本发布屏：仿 GitHub Releases 的站内更新列表（数据仍取自公共仓库接口） ---- */
+.rl {
+  width: min(1060px, 100%);
+  height: calc(100vh - 350px);
+  min-height: 300px;
+  max-height: 600px;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  overflow: hidden;
+  text-align: left;
+}
+.rl-rail {
+  border-right: 1px solid var(--border-subtle);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 10px 8px;
+}
+.rl-rail button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  color: var(--fg-muted);
+  transition: background 0.15s ease;
+}
+.rl-rail button:hover { background: #f1f7f5; }
+.rl-rail button.is-on { background: var(--primary-subtle); color: var(--primary); font-weight: 600; }
+.rl-rail .rl-tag { font-family: var(--mono); font-size: 12.5px; }
+.rl-rail .rl-mini {
+  font-size: 10px;
+  background: var(--primary);
+  color: #fff;
+  padding: 1px 6px;
+  border-radius: 999px;
+  margin-left: 4px;
+  vertical-align: 1px;
+}
+.rl-rail .rl-date { display: block; font-size: 10.5px; color: var(--fg-subtle); margin-top: 2px; font-weight: 400; }
+.rl-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.rl-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 24px 20px;
+  scrollbar-width: thin;
+}
+.rl-state { padding: 36px 20px; text-align: center; color: var(--fg-subtle); font-size: 12.5px; }
+.rl-relhead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.rl-relhead h3 { margin: 0; font-size: 19px; letter-spacing: -0.01em; color: var(--fg); }
+.rl-tagbadge {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  border: 1px solid var(--primary-border);
+  background: var(--primary-subtle);
+  color: var(--primary);
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+.rl-newpill { font-size: 11px; background: var(--primary); color: #fff; padding: 2px 9px; border-radius: 999px; }
+.rl-prepill { font-size: 11px; border: 1px solid rgba(180, 128, 8, 0.4); color: #a06a08; padding: 2px 9px; border-radius: 999px; }
+.rl-reldate { font-size: 11.5px; color: var(--fg-subtle); margin-left: auto; }
+.rl-body { font-size: 13px; line-height: 1.8; color: var(--fg-muted); }
+.rl-body p { margin: 7px 0; }
+.rl-body .rl-lang { margin: 14px 0 2px; font-weight: 700; color: var(--fg); font-size: 14px; }
+.rl-body .rl-sec { margin: 14px 0 2px; font-weight: 700; color: var(--fg); font-size: 13px; }
+.rl-body .rl-mdh { margin: 16px 0 4px; font-weight: 700; color: var(--fg); font-size: 13.5px; }
+.rl-body .rl-mdh1 { font-size: 15px; }
+.rl-body .rl-mdh2 { font-size: 14px; }
+.rl-body strong { color: var(--fg); font-weight: 600; }
+.rl-body a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+.rl-body .rl-code {
+  font-family: var(--mono);
+  font-size: 12px;
+  background: rgba(15, 118, 110, 0.08);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.rl-body ul { margin: 4px 0; padding-left: 20px; }
+.rl-body li { margin: 3px 0; }
+.rl-hr { border: 0; border-top: 1px solid var(--border-subtle); margin: 12px 0; }
+.rl-assets { margin-top: 18px; border: 1px solid var(--border-subtle); border-radius: 10px; overflow: hidden; }
+.rl-assets__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--primary-subtle);
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 12.5px;
+}
+.rl-asset {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px;
+  font-size: 12.5px;
+}
+.rl-asset + .rl-asset { border-top: 1px solid var(--border-subtle); }
+.rl-asset__name { font-family: var(--mono); font-size: 12px; color: var(--fg); }
+.rl-asset__meta { color: var(--fg-subtle); font-size: 11px; }
+.rl-dlbtn {
+  margin-left: auto;
+  flex: none;
+  height: 28px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1px solid var(--primary-border);
+  color: var(--primary);
+  background: #fff;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.rl-dlbtn:hover { background: var(--primary); color: #fff; }
+@media (max-width: 900px) {
+  .rl { grid-template-columns: 1fr; height: 540px; }
+  .rl-rail {
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-right: 0;
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 8px;
+    gap: 2px;
+    flex: none;
+  }
+  .rl-rail button { width: auto; white-space: nowrap; }
+  .rl-rail .rl-date { display: none; }
+  .rl-scroll { padding: 14px 16px 16px; }
 }
 .h-foot {
   position: absolute;
@@ -3837,7 +3983,8 @@ body[data-mode='flow'] .ghost { display: none; }
           <a href="#backup" data-target="backup" data-go="12">备份与存储</a>
         </nav>
         <a href="#download" data-target="download" data-go="13">试用版下载</a>
-        <a href="#contact" data-target="contact" data-go="14">联系我们</a>
+        <a href="#releases" data-target="releases" data-go="14">版本发布</a>
+        <a href="#contact" data-target="contact" data-go="15">联系我们</a>
       </nav>
       <div class="side-nav__foot">
         <p>Windows 10 / 11 · 64 位</p>
@@ -3854,6 +4001,7 @@ body[data-mode='flow'] .ghost { display: none; }
         <a href="#top" data-target="hero" class="is-active">首页</a>
         <a href="#sales" data-target="intro">产品介绍</a>
         <a href="#download" data-target="download">试用版下载</a>
+        <a href="#releases" data-target="releases">版本发布</a>
         <a href="#contact" data-target="contact">联系我们</a>
       </nav>
     </header>
@@ -4746,7 +4894,7 @@ body[data-mode='flow'] .ghost { display: none; }
             <div class="h-actions fx" style="--i: 3">
               <a class="btn btn--primary" data-dl="exe" href="https://github.com/rf-us/RFERP/releases/latest">下载安装包</a>
               <a class="btn btn--ghost" data-dl="zip" href="https://github.com/rf-us/RFERP/releases/latest">便携版 .zip</a>
-              <a class="btn btn--ghost" href="https://github.com/rf-us/RFERP/blob/main/docs/deployment.md" target="_blank" rel="noreferrer">部署与运维说明 ↗</a>
+              <a class="btn btn--ghost" href="#releases" data-go="14">版本更新记录 →</a>
             </div>
             <p class="dl-meta fx" style="--i: 4">安装包约 <b data-dl-size="exe">7</b> MB · 便携版约 <b data-dl-size="zip">7</b> MB · 点击即下载，不跳转页面</p>
             <ul class="h-stack fx" style="--i: 5">
@@ -4759,8 +4907,34 @@ body[data-mode='flow'] .ghost { display: none; }
             <footer class="h-foot">
               <span>RFERP · 仁风仓库管理系统</span>
               <span>
-                <a href="https://github.com/rf-us/RFERP" target="_blank" rel="noreferrer">GitHub</a>
-                <a href="#contact" data-go="14">联系我们 →</a>
+                <a href="#releases" data-go="14">版本发布</a>
+                <a href="#contact" data-go="15">联系我们 →</a>
+                <a href="#top" data-go="0">回到顶部 ↑</a>
+              </span>
+            </footer>
+          </div>
+        </section>
+
+        <!-- ============ 14 版本发布（站内更新列表，数据取自公共仓库 Releases 接口） ============ -->
+        <section class="screen screen--outro" id="releases" data-section="releases">
+          <div class="screen-inner outro-grid">
+            <p class="h-eyebrow fx" style="--i: 0"><span class="h-eyebrow__num">REL</span>版本发布</p>
+            <h2 class="fx" style="--i: 1">每一版更新，一页看完</h2>
+            <p class="h-lead fx" style="--i: 2">
+              试用版的完整更新记录：更新内容、安装包、下载次数都在这一页——<b>不跳转、直接下</b>。<br />
+              当前最新 <b data-app-version>v2.1.1</b> · 更新包经 Ed25519 签名校验，验签不过不会安装
+            </p>
+            <div class="rl fx" style="--i: 3">
+              <aside class="rl-rail" id="rlRail" aria-label="版本列表"></aside>
+              <div class="rl-main" id="rlMain">
+                <div class="rl-state">正在拉取版本列表…</div>
+              </div>
+            </div>
+            <footer class="h-foot">
+              <span>RFERP · 仁风仓库管理系统</span>
+              <span>
+                <a href="#download" data-go="13">← 试用版下载</a>
+                <a href="#contact" data-go="15">联系我们 →</a>
                 <a href="#top" data-go="0">回到顶部 ↑</a>
               </span>
             </footer>
@@ -4769,7 +4943,8 @@ body[data-mode='flow'] .ghost { display: none; }
 
         <!-- ============ 价格说明（暂时下线：恢复时取消本段注释，
              并同步 侧栏/移动导航/DOT_LABELS/页脚 的 data-go 编号——
-             当前编号：下载 13、联系 14，总屏数 15；
+             当前编号：下载 13、版本发布 14、联系 15，总屏数 16；
+             恢复价格屏时插在 版本发布 与 联系我们 之间（价格 15、联系变 16）；
              2026-11-29 起口径改为「试用版免费、全量版本来信议价」，本段已同步） ============
         <section class="screen screen--outro" id="pricing" data-section="pricing">
           <div class="screen-inner outro-grid">
@@ -4790,7 +4965,7 @@ body[data-mode='flow'] .ghost { display: none; }
               <span>RFERP · 仁风仓库管理系统</span>
               <span>
                 <a href="#download" data-go="13">← 试用版下载</a>
-                <a href="#contact" data-go="15">联系我们 →</a>
+                <a href="#contact" data-go="16">联系我们 →</a>
               </span>
             </footer>
           </div>
@@ -5106,6 +5281,196 @@ function stopAutoDemo() {
   }
 })();
 
+/* ---------------- 版本发布屏：站内更新列表（数据取自公共仓库 Releases 接口，不跳 GitHub 页面） ---------------- */
+(() => {
+  const rail = document.getElementById('rlRail');
+  const main = document.getElementById('rlMain');
+  if (!rail || !main) return;
+  const esc = (s) =>
+    String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const fmtDate = (iso) => {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  };
+  const fmtMB = (b) => (b / 1048576).toFixed(1) + ' MB';
+
+  /* 行内标记：**粗体**、`代码`、[文本](链接)、裸链接自动成链（先转义再替换，href 不会被二次处理） */
+  const inline = (s) =>
+    s
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/`([^`]+)`/g, '<code class="rl-code">$1</code>')
+      .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>')
+      .replace(/(^|[\s（(])((?:https?:\/\/)[^\s<]+[^\s<）。)>,；;，])/g, '$1<a href="$2" target="_blank" rel="noreferrer">$2</a>');
+
+  /* 发布说明混排：上半是"轻标记"纯文本（== 语言头 ==、一、二、小节、- 列表缩进续行），
+     下半（更新日志段）是常规 Markdown（### 标题、**粗体**、链接），两套都接住 */
+  function renderBody(src) {
+    const text = String(src || '').replace(/<!--[\s\S]*?-->/g, '');
+    const lines = text.replace(/\r\n?/g, '\n').split('\n');
+    const out = [];
+    let inList = false;
+    const closeList = () => {
+      if (inList) {
+        out.push('</ul>');
+        inList = false;
+      }
+    };
+    for (const raw of lines) {
+      const line = raw.replace(/\s+$/, '');
+      const lang = line.match(/^\s*==\s*(.+?)\s*==\s*$/);
+      if (lang) {
+        closeList();
+        out.push('<p class="rl-lang">' + esc(lang[1]) + '</p>');
+        continue;
+      }
+      const sec = line.match(/^\s*([一二三四五六七八九十]+)、\s*(.*)$/);
+      if (sec) {
+        closeList();
+        out.push('<p class="rl-sec">' + esc(sec[1]) + '、' + esc(sec[2]) + '</p>');
+        continue;
+      }
+      const mdh = line.match(/^\s*(#{1,6})\s+(.*)$/);
+      if (mdh) {
+        closeList();
+        out.push('<p class="rl-mdh rl-mdh' + Math.min(mdh[1].length, 3) + '">' + inline(esc(mdh[2])) + '</p>');
+        continue;
+      }
+      const li = line.match(/^\s*[-*]\s+(.*)$/);
+      if (li) {
+        if (!inList) {
+          out.push('<ul>');
+          inList = true;
+        }
+        out.push('<li>' + inline(esc(li[1])) + '</li>');
+        continue;
+      }
+      if (inList && /^\s{2,}\S/.test(raw)) {
+        out[out.length - 1] = out[out.length - 1].replace(/<\/li>$/, esc(line.trim()) + '</li>');
+        continue;
+      }
+      if (/^\s*[-=]{3,}\s*$/.test(line)) {
+        closeList();
+        out.push('<hr class="rl-hr" />');
+        continue;
+      }
+      if (!line.trim()) {
+        closeList();
+        continue;
+      }
+      closeList();
+      out.push('<p>' + inline(esc(line)) + '</p>');
+    }
+    closeList();
+    return out.join('');
+  }
+
+  function assetRow(a) {
+    return (
+      '<div class="rl-asset">' +
+      '<span class="rl-asset__name">' + esc(a.name) + '</span>' +
+      '<span class="rl-asset__meta">' + fmtMB(a.size) + ' · ' + (a.download_count || 0) + ' 次下载</span>' +
+      '<a class="rl-dlbtn" href="' + esc(a.browser_download_url) + '" download>下载</a>' +
+      '</div>'
+    );
+  }
+
+  function renderRelease(rel, isLatest) {
+    const assets = (rel.assets || []).filter((a) => !/releases\.json$/i.test(String(a.name)));
+    main.innerHTML =
+      '<div class="rl-scroll">' +
+      '<div class="rl-relhead">' +
+      '<h3>' + esc(rel.name || rel.tag_name) + '</h3>' +
+      '<span class="rl-tagbadge">' + esc(rel.tag_name) + '</span>' +
+      (isLatest ? '<span class="rl-newpill">最新</span>' : '') +
+      (rel.prerelease ? '<span class="rl-prepill">预发布</span>' : '') +
+      '<span class="rl-reldate">发布于 ' + fmtDate(rel.published_at) + '</span>' +
+      '</div>' +
+      '<div class="rl-body">' + renderBody(rel.body) + '</div>' +
+      '<div class="rl-assets">' +
+      '<div class="rl-assets__head">附件 · ' + assets.length + ' 个</div>' +
+      assets.map(assetRow).join('') +
+      '</div>' +
+      '</div>';
+    [...rail.children].forEach((b) => b.classList.toggle('is-on', b.dataset.tag === rel.tag_name));
+  }
+
+  function renderRail(rels) {
+    rail.innerHTML = rels
+      .map((r, i) => {
+        return (
+          '<button type="button" data-tag="' + esc(r.tag_name) + '"' + (i === 0 ? ' class="is-on"' : '') + '>' +
+          '<span class="rl-tag">' + esc(r.tag_name) + '</span>' +
+          (i === 0 ? '<span class="rl-mini">最新</span>' : '') +
+          '<span class="rl-date">' + fmtDate(r.published_at) + '</span>' +
+          '</button>'
+        );
+      })
+      .join('');
+  }
+
+  rail.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tag]');
+    if (!b) return;
+    const rels = current;
+    if (!rels) return;
+    const rel = rels.find((r) => r.tag_name === b.dataset.tag);
+    if (rel) renderRelease(rel, rels[0] === rel);
+  });
+
+  function renderFallback(msg) {
+    rail.innerHTML = '';
+    main.innerHTML =
+      '<div class="rl-scroll">' +
+      '<div class="rl-state">' + esc(msg) + '</div>' +
+      '<div class="rl-assets">' +
+      '<div class="rl-assets__head">直接下载最新版</div>' +
+      '<div class="rl-asset"><span class="rl-asset__name">Setup-RFERP（安装包）</span>' +
+      '<a class="rl-dlbtn" data-dl="exe" href="https://github.com/rf-us/RFERP/releases/latest">下载</a></div>' +
+      '<div class="rl-asset"><span class="rl-asset__name">RFERP（便携版 .zip）</span>' +
+      '<a class="rl-dlbtn" data-dl="zip" href="https://github.com/rf-us/RFERP/releases/latest">下载</a></div>' +
+      '</div></div>';
+  }
+
+  const CACHE_KEY = 'rferp-releases-cache';
+  let current = null;
+  let shown = false;
+  const apply = (rels) => {
+    current = rels;
+    renderRail(rels);
+    renderRelease(rels[0], true);
+  };
+  try {
+    const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+    if (cached && Array.isArray(cached.rels) && cached.rels.length && Date.now() - cached.at < 3600000) {
+      apply(cached.rels);
+      shown = true;
+    }
+  } catch {
+    /* 缓存坏了就当没有 */
+  }
+  if (!shown) main.innerHTML = '<div class="rl-state">正在拉取版本列表…</div>';
+  fetch('https://api.github.com/repos/rf-us/RFERP/releases?per_page=15', {
+    headers: { Accept: 'application/vnd.github+json' },
+  })
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+    .then((rels) => {
+      const list = Array.isArray(rels) ? rels.filter((r) => !r.draft) : [];
+      if (!list.length) throw new Error('empty');
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), rels: list }));
+      } catch {
+        /* 存不下就算了 */
+      }
+      apply(list);
+    })
+    .catch(() => {
+      if (!shown) {
+        renderFallback('更新列表暂时拿不到（网络受限或接口限流）。可先直接下载最新版，稍后再回来看完整记录。');
+      }
+    });
+})();
+
 function navMarkup(active, hidden = []) {
   return (
     '<div class="mnav__brand"><span class="mnav__mark"></span><span>RFERP</span></div>' +
@@ -5321,7 +5686,7 @@ const dotsBox = document.getElementById('dots');
 const DOT_LABELS = [
   '首页',
   '销售与出库', '供应商与采购', '委外加工', '零件入库', 'BOM 管理', '生产批次', '批次追溯', '库存与成品', '财务', '操作记录', '用户与权限', '备份与存储',
-  '试用版下载', '联系我们',
+  '试用版下载', '版本发布', '联系我们',
 ];
 dotsBox.innerHTML = DOT_LABELS.map((l, i) => `<button type="button" data-i="${i}" aria-label="${l}"${i === 13 ? ' class="dot-sep"' : ''}></button>`).join('');
 const dots = [...dotsBox.children];
@@ -5387,6 +5752,13 @@ window.addEventListener(
   'wheel',
   (e) => {
     if (!deckMode()) return;
+    // 版本发布屏的更新说明有自己的内滚区：没滚到边缘时把滚轮还给面板
+    const scroller = e.target.closest ? e.target.closest('.rl-scroll') : null;
+    if (scroller && scroller.scrollHeight > scroller.clientHeight) {
+      const atTop = scroller.scrollTop <= 0;
+      const atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1;
+      if ((e.deltaY > 0 && !atBottom) || (e.deltaY < 0 && !atTop)) return;
+    }
     e.preventDefault();
     const now = performance.now();
     if (now - lastT > 220) acc = 0;
