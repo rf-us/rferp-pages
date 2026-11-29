@@ -244,6 +244,19 @@ ol {
   color: var(--fg-subtle);
 }
 .dl-meta b { color: var(--fg-muted); font-weight: 600; }
+/* 下载屏引导条：说清"这是免费试用版，全量版来信议价" */
+.dl-guide {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--fg-muted);
+  padding: 9px 20px;
+  border: 1px dashed var(--primary-border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+}
+.dl-guide b { color: var(--fg); font-weight: 600; }
+.dl-guide a { color: var(--primary); font-weight: 600; white-space: nowrap; }
+.dl-guide a:hover { text-decoration: underline; text-underline-offset: 2px; }
 
 .side-nav__links a:hover {
   background: #f1f7f5;
@@ -3644,12 +3657,13 @@ body[data-mode='flow'] .scrollhint {
   line-height: 1.85;
   color: var(--fg-muted);
 }
-.contact-card__links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 8px; }
+.contact-card__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: auto; padding-top: 8px; }
 .contact-card__links .btn { height: 36px; font-size: 12.5px; }
 /* 联系页：四版本差异速览表 */
 .ver-wrap { width: min(1060px, 100%); margin: 24px 0 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .ver-table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
   background: rgba(255, 255, 255, 0.75);
@@ -3660,7 +3674,8 @@ body[data-mode='flow'] .scrollhint {
   font-size: 12.5px;
   overflow: hidden;
 }
-.ver-table th, .ver-table td { padding: 9px 14px; text-align: center; vertical-align: top; }
+.ver-table th, .ver-table td { padding: 9px 14px; text-align: center; vertical-align: middle; line-height: 1.6; }
+.ver-table thead th:first-child, .ver-table tbody th { width: 92px; }
 .ver-table thead th {
   font-size: 13px;
   font-weight: 700;
@@ -3679,7 +3694,7 @@ body[data-mode='flow'] .scrollhint {
 }
 .ver-table tbody tr + tr th,
 .ver-table tbody tr + tr td { border-top: 1px solid var(--border-subtle); }
-.ver-table td { color: var(--fg-muted); line-height: 1.65; }
+.ver-table td { color: var(--fg-muted); line-height: 1.65; word-break: keep-all; }
 .ver-table td small { display: block; font-size: 11px; color: var(--fg-subtle); }
 @media (max-width: 900px) {
   .contact-grid { grid-template-columns: 1fr; }
@@ -4897,7 +4912,10 @@ body[data-mode='flow'] .ghost { display: none; }
               <a class="btn btn--ghost" href="#releases" data-go="14">版本更新记录 →</a>
             </div>
             <p class="dl-meta fx" style="--i: 4">安装包约 <b data-dl-size="exe">7</b> MB · 便携版约 <b data-dl-size="zip">7</b> MB · 点击即下载，不跳转页面</p>
-            <ul class="h-stack fx" style="--i: 5">
+            <p class="dl-guide fx" style="--i: 5">
+              这是<b>免费试用版</b>（制造域功能）。制造 / 商贸 / 工贸版为全量内容，<a href="#contact" data-go="15">来信议价获取 →</a>
+            </p>
+            <ul class="h-stack fx" style="--i: 6">
               <li>Wails v2</li>
               <li>React 19</li>
               <li>Go 1.26</li>
