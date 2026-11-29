@@ -3244,9 +3244,11 @@ body.deck-on { overflow: hidden; height: 100vh; }
 .deck-viewport {
   position: fixed;
   inset: 0;
-  margin-left: 208px;
+  margin-left: 0; /* 侧栏默认半隐藏，内容以整个视口取中；钉住常驻时再让位 */
+  transition: margin-left 0.3s var(--ease-out);
   overflow: hidden;
 }
+body.nav-pinned .deck-viewport { margin-left: 208px; }
 
 .deck {
   height: 100%;
@@ -3335,23 +3337,14 @@ body.deck-on { overflow: hidden; height: 100vh; }
   position: relative;
   z-index: 1;
 }
-.h-eyebrow {
-  position: absolute;
-  top: clamp(24px, 5vh, 44px);
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  margin: 0;
-}
-
 /* 中央徽章：外环带业务域环形文字缓慢顺转，内虚线环反向更慢，logo 居中。
    居中用 inset:0+margin:auto——fx 入场结束会把 transform 归零，不能靠 transform 定位 */
 .h-emblem {
   position: absolute;
-  inset: 0;
+  inset: 0 0 4% 0;
   margin: auto;
-  width: clamp(220px, 30vh, 272px);
-  height: clamp(220px, 30vh, 272px);
+  width: clamp(190px, 26vh, 236px);
+  height: clamp(190px, 26vh, 236px);
 }
 .h-emblem__inner {
   position: relative;
@@ -3433,18 +3426,19 @@ body.deck-on { overflow: hidden; height: 100vh; }
   filter: drop-shadow(0 10px 26px rgba(15, 118, 110, 0.22));
 }
 
-/* 徽章正下方的文字纵队 */
+/* 徽章正下方的文字纵队（定位语紧贴标题上方，随队居中） */
 .h-copy {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  top: calc(50% + clamp(124px, calc(15vh + 14px), 152px));
+  top: calc(48% + clamp(106px, calc(13vh + 12px), 130px));
   width: min(680px, 94%);
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
 }
+.screen--hero .h-copy .h-eyebrow { margin: 0 0 10px; }
 .screen--hero .h-copy h1 {
   margin: 0 0 12px;
   font-size: clamp(30px, 5.6vh, 44px);
@@ -3463,11 +3457,11 @@ body.deck-on { overflow: hidden; height: 100vh; }
 /* 矮屏（笔记本 768 高）：徽章与文字纵队收紧，保证按钮完整可见 */
 @media (max-height: 820px) {
   .h-emblem {
-    width: clamp(200px, 28vh, 260px);
-    height: clamp(200px, 28vh, 260px);
+    width: clamp(180px, 23vh, 226px);
+    height: clamp(180px, 23vh, 226px);
   }
   .h-copy {
-    top: calc(50% + clamp(112px, calc(14vh + 10px), 142px));
+    top: calc(47% + clamp(98px, calc(12.5vh + 8px), 124px));
   }
   .screen--hero .h-copy h1 { font-size: clamp(28px, 4.8vh, 40px); }
   .h-copy .h-lead { margin-bottom: 10px; }
@@ -4155,8 +4149,7 @@ body[data-mode='flow'] .ghost { display: none; }
     padding-top: 76px;
     padding-bottom: 64px;
   }
-  .h-eyebrow { position: static; transform: none; margin-bottom: 26px; }
-  .h-emblem { position: static; transform: none; }
+  .h-emblem { position: static; transform: none; margin: 0 auto; }
   .h-copy { position: static; transform: none; margin-top: 26px; width: 100%; }
   .beat {
     grid-template-columns: 1fr;
@@ -4258,8 +4251,6 @@ body[data-mode='flow'] .ghost { display: none; }
           <div class="h-glow h-glow--a" aria-hidden="true"></div>
           <div class="h-glow h-glow--b" aria-hidden="true"></div>
           <div class="screen-inner hero-grid">
-            <p class="h-eyebrow fx" style="--i: 0"><span class="h-eyebrow__tag">RFERP</span>面向小微工厂的进销存 · 生产 · 财务</p>
-
             <!-- 中央徽章：logo 正中央，环形文字 = 六大业务域 -->
             <div class="h-emblem fx" style="--i: 1">
               <div class="h-emblem__inner">
@@ -4281,17 +4272,18 @@ body[data-mode='flow'] .ghost { display: none; }
             </div>
 
             <div class="h-copy">
-              <h1 class="fx" style="--i: 2">仁风仓库<br /><span class="h-grad">管理系统</span></h1>
-              <p class="h-lead fx" style="--i: 3">
+              <p class="h-eyebrow fx" style="--i: 2">面向小微工厂的进销存 · 生产 · 财务</p>
+              <h1 class="fx" style="--i: 3">仁风仓库<br /><span class="h-grad">管理系统</span></h1>
+              <p class="h-lead fx" style="--i: 4">
                 报价、订单、采购、生产、委外、财务——一间小厂的全部家当，一个系统管完。
               </p>
-              <div class="h-stats fx" style="--i: 4">
+              <div class="h-stats fx" style="--i: 5">
                 <div class="h-stat"><b><span data-count="17">0</span></b><span>个功能模块</span></div>
                 <div class="h-stat"><b><span data-count="6">0</span></b><span>大业务域</span></div>
                 <div class="h-stat"><b><span data-count="7">0</span></b><span>类角色权限</span></div>
                 <div class="h-stat"><b><span data-count="100">0</span>%</b><span>数据本地留存</span></div>
               </div>
-              <div class="h-actions fx" style="--i: 5">
+              <div class="h-actions fx" style="--i: 6">
                 <a class="btn btn--primary" href="https://github.com/rf-us/RFERP/releases/latest" target="_blank" rel="noreferrer">
                   下载最新版
                 </a>
