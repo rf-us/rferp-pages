@@ -4081,17 +4081,27 @@ body[data-mode='flow'] .scrollhint {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 9px 14px;
+  padding: 11px 14px;
   font-size: 12.5px;
 }
 .rl-asset + .rl-asset { border-top: 1px solid var(--border-subtle); }
-.rl-asset__name { font-family: var(--mono); font-size: 12px; color: var(--fg); }
+.rl-asset__kind {
+  flex: none;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--primary-border);
+  color: var(--primary);
+  background: var(--primary-subtle);
+}
+.rl-asset__name { font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: var(--fg); }
 .rl-asset__meta { color: var(--fg-subtle); font-size: 11px; }
 .rl-dlbtn {
   margin-left: auto;
   flex: none;
-  height: 28px;
-  padding: 0 14px;
+  height: 30px;
+  padding: 0 16px;
   display: inline-flex;
   align-items: center;
   font-size: 12px;
@@ -4103,6 +4113,8 @@ body[data-mode='flow'] .scrollhint {
   transition: background 0.15s ease, color 0.15s ease;
 }
 .rl-dlbtn:hover { background: var(--primary); color: #fff; }
+.rl-dlbtn--primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.rl-dlbtn--primary:hover { background: #0b5f58; border-color: #0b5f58; color: #fff; }
 @media (max-width: 900px) {
   .rl { grid-template-columns: 1fr; height: 540px; }
   .rl-rail {
@@ -5609,9 +5621,12 @@ function stopAutoDemo() {
     zh: {
       latest: '最新',
       released: '发布于',
-      attach: (n) => '附件 · ' + n + ' 个',
+      attach: (n) => '附件 · ' + n + ' 个 · 点击即下载，不跳转页面',
       downloads: '次下载',
       download: '下载',
+      kindInstaller: '安装包',
+      kindPortable: '便携版',
+      downloadInstaller: '下载安装包',
       fallbackHead: '直接下载最新版',
       fallbackMsg: '更新列表暂时拿不到（网络受限或接口限流）。可先直接下载最新版，稍后再回来看完整记录。',
       instPkg: 'Setup-RFERP（安装包）',
@@ -5620,9 +5635,12 @@ function stopAutoDemo() {
     en: {
       latest: 'Latest',
       released: 'Released',
-      attach: (n) => 'Attachments · ' + n,
+      attach: (n) => 'Attachments · ' + n + ' · click to download, no redirects',
       downloads: ' downloads',
       download: 'Download',
+      kindInstaller: 'Installer',
+      kindPortable: 'Portable',
+      downloadInstaller: 'Download installer',
       fallbackHead: 'Download the latest directly',
       fallbackMsg: 'The release list is unavailable right now (network or rate limit). Grab the latest build below and come back for the full history.',
       instPkg: 'Setup-RFERP (installer)',
@@ -5654,10 +5672,14 @@ function stopAutoDemo() {
   /* 发布说明混排：上半是"轻标记"纯文本（== 语言头 ==、一、二、小节、- 列表缩进续行），
      下半（更新日志段）是常规 Markdown（### 标题、**粗体**、链接），两套都接住 */
   function renderBody(src) {
-    const text = String(src || '').replace(/<!--[\s\S]*?-->/g, '');
+    const text = String(src || '')
+      .replace(/<!--[\s\S]*?-->/g, '')
+      /* 剥离 GitHub 自动生成的 PR 署名尾巴（by @xxx in pull 链接）——对外不放 PR 相关内容 */
+      .replace(/[ \t]+by @[\w.-]+ in \S+/g, '');
     const lines = text.replace(/\r\n?/g, '\n').split('\n');
     const out = [];
     let inList = false;
+    let skipContrib = false;
     const closeList = () => {
       if (inList) {
         out.push('</ul>');
@@ -5666,22 +5688,31 @@ function stopAutoDemo() {
     };
     for (const raw of lines) {
       const line = raw.replace(/\s+$/, '');
-      const lang = line.match(/^\s*==\s*(.+?)\s*==\s*$/);
-      if (lang) {
+      const langM = line.match(/^\s*==\s*(.+?)\s*==\s*$/);
+      if (langM) {
         closeList();
-        out.push('<p class="rl-lang">' + esc(lang[1]) + '</p>');
+        skipContrib = false;
+        out.push('<p class="rl-lang">' + esc(langM[1]) + '</p>');
         continue;
       }
       const sec = line.match(/^\s*([一二三四五六七八九十]+)、\s*(.*)$/);
       if (sec) {
         closeList();
+        skipContrib = false;
         out.push('<p class="rl-sec">' + esc(sec[1]) + '、' + esc(sec[2]) + '</p>');
         continue;
       }
       const mdh = line.match(/^\s*(#{1,6})\s+(.*)$/);
       if (mdh) {
         closeList();
+        /* GitHub 自动生成的 New Contributors 段属于 PR 相关内容，整段跳过 */
+        skipContrib = /new\s+contributors/i.test(mdh[2]);
+        if (skipContrib) continue;
         out.push('<p class="rl-mdh rl-mdh' + Math.min(mdh[1].length, 3) + '">' + inline(esc(mdh[2])) + '</p>');
+        continue;
+      }
+      if (skipContrib) {
+        closeList();
         continue;
       }
       const li = line.match(/^\s*[-*]\s+(.*)$/);
@@ -5714,11 +5745,15 @@ function stopAutoDemo() {
   }
 
   function assetRow(a) {
+    const isExe = /\.exe$/i.test(String(a.name));
+    const kind = isExe ? RL[relLang].kindInstaller : RL[relLang].kindPortable;
+    const btn = isExe ? RL[relLang].downloadInstaller : RL[relLang].download;
     return (
       '<div class="rl-asset">' +
+      '<span class="rl-asset__kind">' + esc(kind) + '</span>' +
       '<span class="rl-asset__name">' + esc(a.name) + '</span>' +
       '<span class="rl-asset__meta">' + fmtMB(a.size) + ' · ' + (a.download_count || 0) + RL[relLang].downloads + '</span>' +
-      '<a class="rl-dlbtn" href="' + esc(a.browser_download_url) + '" download>' + RL[relLang].download + '</a>' +
+      '<a class="rl-dlbtn' + (isExe ? ' rl-dlbtn--primary' : '') + '" href="' + esc(a.browser_download_url) + '" download>' + esc(btn) + '</a>' +
       '</div>'
     );
   }
