@@ -191,13 +191,52 @@ ol {
   color: var(--fg-subtle);
 }
 .side-peek .side-peek__mark {
-  width: 14px;
+  display: none;
+}
+
+/* 侧栏收起时的常驻品牌角标（首页除外——首屏中央已有大 logo） */
+.brand-dock {
+  position: fixed;
+  left: 14px;
+  top: 12px;
+  z-index: 38;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  text-decoration: none;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.25s ease, transform 0.25s ease, box-shadow 0.2s ease;
+  pointer-events: none;
+}
+.brand-dock__mark {
+  width: 20px;
   aspect-ratio: 912 / 679;
+  flex: none;
   background: var(--primary);
-  opacity: 0.75;
   -webkit-mask: var(--mark-img) center / contain no-repeat;
   mask: var(--mark-img) center / contain no-repeat;
-  flex: none;
+}
+.brand-dock__name {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--primary);
+}
+.brand-dock:hover { box-shadow: 0 6px 22px rgba(15, 118, 110, 0.14); }
+@media (min-width: 901px) {
+  body.nav-peek .brand-dock { display: inline-flex; }
+  body.nav-peek:not(.nav-open):not(.nav-pinned):not(.on-hero) .brand-dock {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
 }
 .side-peek .side-peek__grip {
   width: 4px;
@@ -383,6 +422,35 @@ body.nav-pinned .side-pin svg { transform: rotate(-45deg); }
 .dl-pane .rl {
   height: clamp(240px, calc(100vh - 560px), 420px);
   margin: 0 auto;
+}
+/* 下载屏内容较满：收紧纵向节奏 + 留出顶部空间（否则标题贴着窗口上沿） */
+#download .outro-grid {
+  padding-top: clamp(34px, 5.5vh, 56px);
+  justify-content: center;
+}
+#download .h-eyebrow { margin-bottom: 14px; }
+#download .outro-grid h2 { margin: 0 0 14px; font-size: clamp(28px, 3vw, 42px); }
+#download .h-lead { margin-bottom: 18px; line-height: 1.75; }
+#download .h-actions { margin-bottom: 12px; }
+#download .dl-meta { margin: 0 0 8px; }
+#download .dl-guide { margin-top: 2px; }
+#download .dl-tabs { margin-top: 2px; }
+#download .dl-panels { margin-top: 10px; }
+#download .ver-table th,
+#download .ver-table td { padding-top: 6.5px; padding-bottom: 6.5px; }
+#download .dl-scope__note { margin-top: 7px; }
+/* 矮屏：下载屏内容较多，再压一档给顶部留白腾空间 */
+@media (max-height: 820px) {
+  #download .outro-grid { padding-top: 22px; }
+  #download .outro-grid h2 { font-size: 32px; margin-bottom: 10px; }
+  #download .h-eyebrow { margin-bottom: 10px; }
+  #download .h-lead { font-size: 13px; margin-bottom: 12px; line-height: 1.65; }
+  #download .dl-guide { font-size: 12px; padding: 7px 16px; }
+  #download .dl-tab { padding: 5px 16px; font-size: 12px; }
+  #download .dl-panels { margin-top: 8px; }
+  #download .ver-table th,
+  #download .ver-table td { padding: 5px 12px; font-size: 12px; }
+  #download .dl-scope__note { font-size: 11px; line-height: 1.6; margin-top: 5px; }
 }
 
 .side-nav__links a:hover {
@@ -4270,6 +4338,11 @@ body[data-mode='flow'] .ghost { display: none; }
       <span class="side-peek__mark" aria-hidden="true"></span>
       <span class="side-peek__grip" aria-hidden="true"></span>
     </button>
+    <!-- 侧栏收起时的常驻品牌角标（首页隐藏，点击回首页） -->
+    <a class="brand-dock" href="#top" data-go="0" aria-label="RFERP 首页">
+      <span class="brand-dock__mark" aria-hidden="true"></span>
+      <span class="brand-dock__name">RFERP</span>
+    </a>
     <!-- 电脑端侧栏（渐变融入底色） -->
     <aside class="side-nav" aria-label="章节导航">
       <button class="side-pin" id="sidePin" type="button" aria-pressed="false" aria-label="常驻侧栏" title="常驻侧栏">
@@ -6104,6 +6177,8 @@ function applyActive(i) {
     s.classList.toggle('is-above', k < i);
     s.classList.toggle('is-below', k > i);
   });
+  /* 品牌角标在首页隐藏（首屏中央已有大 logo） */
+  document.body.classList.toggle('on-hero', screens[i]?.id === 'hero');
   dots.forEach((d, k) => d.classList.toggle('is-on', k === i));
 
   const sec = screens[i].dataset.section;
