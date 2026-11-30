@@ -3373,20 +3373,25 @@ body.deck-on { overflow: hidden; height: 100vh; }
 /* ---- 首页概念构图：logo 严格居中（双层旋转环带），文字纵队从徽章正下方展开 ---- */
 .hero-grid {
   height: 100%;
-  max-width: 1240px;
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 0 clamp(28px, 4vw, 60px);
+  padding: 0 clamp(20px, 3vw, 48px);
   position: relative;
   z-index: 1;
+  /* 徽章与文字纵队作为整体垂直取中：上下留白自动均衡，任何屏高都不会偏下 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 3vh, 34px);
 }
 /* 中央徽章：外环带业务域环形文字缓慢顺转，内虚线环反向更慢，logo 居中。
    居中用 inset:0+margin:auto——fx 入场结束会把 transform 归零，不能靠 transform 定位 */
 .h-emblem {
-  position: absolute;
-  inset: 0 0 4% 0;
-  margin: auto;
-  width: clamp(190px, 26vh, 236px);
-  height: clamp(190px, 26vh, 236px);
+  position: relative;
+  flex: none;
+  width: clamp(210px, 30vh, 272px);
+  height: clamp(210px, 30vh, 272px);
 }
 .h-emblem__inner {
   position: relative;
@@ -3470,44 +3475,42 @@ body.deck-on { overflow: hidden; height: 100vh; }
 
 /* 徽章正下方的文字纵队（定位语紧贴标题上方，随队居中） */
 .h-copy {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  top: calc(48% + clamp(106px, calc(13vh + 12px), 130px));
-  width: min(680px, 94%);
+  position: relative;
+  width: min(940px, 96%);
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
 }
-.screen--hero .h-copy .h-eyebrow { margin: 0 0 10px; }
+.screen--hero .h-copy .h-eyebrow { margin: 0 0 12px; }
 .screen--hero .h-copy h1 {
-  margin: 0 0 12px;
-  font-size: clamp(30px, 5.6vh, 44px);
-  line-height: 1.08;
+  margin: 0 0 14px;
+  font-size: clamp(32px, 6.2vh, 50px);
+  line-height: 1.06;
 }
-.h-copy .h-lead { margin: 0 0 16px; font-size: 14px; line-height: 1.75; }
+.h-copy .h-lead { margin: 0 0 18px; font-size: 15px; line-height: 1.75; max-width: 880px; }
 .h-copy .h-stats {
   justify-content: center;
-  gap: clamp(16px, 2vw, 30px);
-  margin: 0 0 14px;
-  padding: 10px 0;
+  gap: 0;
+  margin: 0 0 18px;
+  padding: 12px 0;
   width: 100%;
 }
-.h-copy .h-actions { justify-content: center; margin: 0; }
+.h-copy .h-stat { padding: 0 clamp(24px, 3.6vw, 62px); }
+.h-copy .h-stat + .h-stat { border-left: 1px solid var(--border-subtle); }
+.h-copy .h-actions { justify-content: center; gap: 14px; margin: 0; }
 .screen--hero .scrollhint { bottom: 14px; }
 /* 矮屏（笔记本 768 高）：徽章与文字纵队收紧，保证按钮完整可见 */
 @media (max-height: 820px) {
+  .hero-grid { gap: 16px; }
   .h-emblem {
-    width: clamp(180px, 23vh, 226px);
-    height: clamp(180px, 23vh, 226px);
+    width: clamp(180px, 25vh, 226px);
+    height: clamp(180px, 25vh, 226px);
   }
-  .h-copy {
-    top: calc(47% + clamp(98px, calc(12.5vh + 8px), 124px));
-  }
-  .screen--hero .h-copy h1 { font-size: clamp(28px, 4.8vh, 40px); }
-  .h-copy .h-lead { margin-bottom: 10px; }
-  .h-copy .h-stats { margin-bottom: 10px; padding: 7px 0; }
+  .screen--hero .h-copy h1 { font-size: clamp(28px, 5vh, 42px); }
+  .h-copy .h-lead { margin-bottom: 12px; font-size: 14px; }
+  .h-copy .h-stats { margin-bottom: 12px; padding: 8px 0; }
+  .h-copy .h-stat { padding: 0 clamp(18px, 2.8vw, 42px); }
   .screen--hero .scrollhint { display: none; }
 }
 
@@ -4227,8 +4230,9 @@ body[data-mode='flow'] .ghost { display: none; }
     padding-top: 76px;
     padding-bottom: 64px;
   }
-  .h-emblem { position: static; transform: none; margin: 0 auto; }
-  .h-copy { position: static; transform: none; margin-top: 26px; width: 100%; }
+  .h-emblem { margin: 0 auto; }
+  .h-copy { width: 100%; }
+  .h-copy .h-stat { padding: 0 clamp(14px, 4vw, 24px); }
   .beat {
     grid-template-columns: 1fr;
     gap: 26px;
@@ -5190,7 +5194,7 @@ body[data-mode='flow'] .ghost { display: none; }
             </div>
             <p class="dl-meta fx" style="--i: 4">安装包约 <b data-dl-size="exe">7</b> MB · 便携版约 <b data-dl-size="zip">7</b> MB · 点击即下载，不跳转页面</p>
             <p class="dl-guide fx" style="--i: 5">
-              这是<b>免费试用版</b>（制造域功能）。制造 / 商贸 / 工贸版为全量内容，<a href="#contact" data-go="14">来信议价获取 →</a>
+              这是<b>免费试用版</b>（仓库与生产核心：产品 · 零件 · BOM · 批次 · 追溯 · 库存 · 权限 · 备份）。销售 / 采购 / 委外 / 财务等全量内容见制造 / 商贸 / 工贸版，<a href="#contact" data-go="14">来信议价获取 →</a>
             </p>
             <div class="dl-tabs fx" style="--i: 6">
               <button class="dl-tab is-on" data-tab="scope" type="button">功能范围</button>
@@ -5212,37 +5216,37 @@ body[data-mode='flow'] .ghost { display: none; }
                       <td>工作台 · 统计分析</td>
                     </tr>
                     <tr>
-                      <th scope="row">销售</th>
-                      <td>客户 · 报价 · 销售订单 · 销售出库</td>
+                      <th scope="row">产品与零件</th>
+                      <td>产品管理 · 零件管理（库存与预警线）</td>
                     </tr>
                     <tr>
-                      <th scope="row">采购</th>
-                      <td>供应商 · 采购建议 · 采购单</td>
+                      <th scope="row">BOM</th>
+                      <td>用量 · 损耗率 · 可替换</td>
                     </tr>
                     <tr>
-                      <th scope="row">库存与生产</th>
-                      <td>零件 · 产品 · BOM · 生产批次 · 批次追溯</td>
+                      <th scope="row">生产批次</th>
+                      <td>开批 · 投料 · 完工 · 状态流转</td>
                     </tr>
                     <tr>
-                      <th scope="row">委外</th>
-                      <td>委外单 · 发料扣减 · 成品批次回仓</td>
+                      <th scope="row">批次追溯</th>
+                      <td>按成品批查用料 · 按零件反查批次</td>
                     </tr>
                     <tr>
-                      <th scope="row">财务</th>
-                      <td>应收应付 · 多单核销 · 资金</td>
+                      <th scope="row">库存</th>
+                      <td>入库 · 出库 · 盘点 · 预警清单</td>
                     </tr>
                     <tr>
                       <th scope="row">系统</th>
-                      <td>操作记录 · 用户与权限 · 备份与存储</td>
+                      <td>操作记录 · 用户与权限（四角色）· 备份导出</td>
                     </tr>
                   </tbody>
                 </table>
                 </div>
                 <p class="dl-scope__note">
-                  试用版与制造版功能一致，差异仅在授权与额度。桌面应用 · Wails v2 / React 19 / Go 1.26 · 单机 SQLite · 局域网共用 MySQL 8。
+                  共 9 个模块、四类角色（管理员 / 仓管 / 生产 / 只读）；授权含客户端台数与有效期，到期转只读（数据可查询、可备份、可导出）。桌面应用 · Wails v2 / React 19 / Go 1.26 · 单机 SQLite · 局域网共用 MySQL 8。
                 </p>
                 <p class="dl-scope__note dl-scope__note--boundary">
-                  试用版不含：工序级报工（MES）· 半成品闭环 · 多级 BOM · 质量返工 · 扫码 · 开放 API。
+                  试用版不含：销售与出库 · 采购与供应商 · 委外加工 · 应收应付核销 · 工序级报工（MES）· 半成品闭环 · 多级 BOM · 扫码 · 开放 API。
                 </p>
               </div>
               <div class="dl-pane" data-pane="rel">
@@ -6643,7 +6647,7 @@ window.addEventListener('resize', applyMode);
     'MB · 点击即下载，不跳转页面': 'MB · click to download, no redirects',
     '这是': 'This is the ',
     '免费试用版': 'free trial',
-    '（制造域功能）。制造 / 商贸 / 工贸版为全量内容，': '(manufacturing scope). Manufacturing / Commerce / Industry & Trade editions are full content, ',
+    '（仓库与生产核心：产品 · 零件 · BOM · 批次 · 追溯 · 库存 · 权限 · 备份）。销售 / 采购 / 委外 / 财务等全量内容见制造 / 商贸 / 工贸版，': '(warehouse & production core: products · parts · BOM · batches · traceability · stock · roles · backup). Sales, purchasing, outsourcing and finance are part of the full Manufacturing / Commerce / Industry & Trade editions — ',
     '来信议价获取 →': 'email us for a quote →',
     'RFERP · 仁风仓库管理系统': 'RFERP · Renfeng Warehouse Management System',
     '联系我们 →': 'Contact us →',
@@ -6700,9 +6704,19 @@ window.addEventListener('resize', applyMode);
     '委外': 'Outsourcing',
     '库存与生产': 'Stock & Production',
     '工作台 · 统计分析': 'Dashboard · Analytics',
+    '产品与零件': 'Products & Parts',
+    '产品管理 · 零件管理（库存与预警线）': 'Products · Parts (stock & alert lines)',
+    '用量 · 损耗率 · 可替换': 'Usage · scrap rate · replaceable',
+    '开批 · 投料 · 完工 · 状态流转': 'Open · feed · finish · status flow',
+    '批次追溯': 'Batch traceability',
+    '按成品批查用料 · 按零件反查批次': 'Materials by finished batch · batches by part',
+    '库存': 'Stock',
+    '入库 · 出库 · 盘点 · 预警清单': 'Inbound · outbound · stocktaking · alert list',
+    '操作记录 · 用户与权限（四角色）· 备份导出': 'Audit log · Users & roles (4 roles) · Backup export',
+    '共 9 个模块、四类角色（管理员 / 仓管 / 生产 / 只读）；授权含客户端台数与有效期，到期转只读（数据可查询、可备份、可导出）。桌面应用 · Wails v2 / React 19 / Go 1.26 · 单机 SQLite · 局域网共用 MySQL 8。': '9 modules and four roles (admin / warehouse / production / read-only); the licence covers client seats and an expiry date — after expiry it turns read-only (data stays queryable, backupable and exportable). Desktop app · Wails v2 / React 19 / Go 1.26 · standalone SQLite · shared MySQL 8 on LAN.',
+    '试用版不含：销售与出库 · 采购与供应商 · 委外加工 · 应收应付核销 · 工序级报工（MES）· 半成品闭环 · 多级 BOM · 扫码 · 开放 API。': 'Not included: sales & shipping · purchasing & suppliers · outsourcing · AR/AP settlement · process-level reporting (MES) · semi-finished loops · multi-level BOM · scanning · open API.',
     '客户 · 报价 · 销售订单 · 销售出库': 'Customers · Quotes · Sales orders · Shipping',
     '供应商 · 采购建议 · 采购单': 'Suppliers · Suggestions · Purchase orders',
-    '零件 · 产品 · BOM · 生产批次 · 批次追溯': 'Parts · Products · BOM · Batches · Traceability',
     '委外单 · 发料扣减 · 成品批次回仓': 'Outsourcing orders · issue deduction · finished-batch returns',
     '应收应付 · 多单核销 · 资金': 'AR/AP · multi-doc settlement · cash',
     '操作记录 · 用户与权限 · 备份与存储': 'Audit log · Users & roles · Backup & storage',
